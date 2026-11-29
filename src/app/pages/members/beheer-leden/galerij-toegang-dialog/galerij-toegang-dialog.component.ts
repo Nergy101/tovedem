@@ -10,7 +10,7 @@ import {
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../shared/services/toastr.service';
 import { Gebruiker } from '../../../../models/domain/gebruiker.model';
 import { Groep } from '../../../../models/domain/groep.model';
 import { Voorstelling } from '../../../../models/domain/voorstelling.model';

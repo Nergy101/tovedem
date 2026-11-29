@@ -17,7 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ClientResponseError } from 'pocketbase';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../services/toastr.service';
 import {
   MailFormulier,
   MailOntvangers,

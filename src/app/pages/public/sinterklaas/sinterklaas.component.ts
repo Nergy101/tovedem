@@ -26,7 +26,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterModule } from '@angular/router';
 import { MdbCarouselModule } from 'mdb-angular-ui-kit/carousel';
 import { ReCaptchaV3Service } from 'ng-recaptcha-2';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { SinterklaasFormModel } from '../../../models/form-models/sinterklaas-form.model';
 import { PocketbaseService } from '../../../shared/services/pocketbase.service';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';

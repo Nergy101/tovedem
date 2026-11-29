@@ -23,7 +23,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { lastValueFrom } from 'rxjs';
 import {
   BLOK_ICONS,

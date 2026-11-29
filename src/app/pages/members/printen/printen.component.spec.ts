@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 
 import { PrintenComponent } from './printen.component';
 import { PocketbaseService } from '../../../shared/services/pocketbase.service';

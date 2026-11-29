@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { FilePreviewModel } from 'ngx-awesome-uploader';
+import { FilePreviewModel } from '../tovedem-file-picker/file-preview.model';
 import { TovedemFilePickerComponent } from '../tovedem-file-picker/tovedem-file-picker.component';
 
 @Component({
@@ -66,15 +66,10 @@ export class ImagePickerWithPreviewComponent implements OnDestroy {
     this.selectedFile = filePreviewModel;
 
     if (filePreviewModel?.file) {
-      if (
-        filePreviewModel.file instanceof File ||
-        filePreviewModel.file instanceof Blob
-      ) {
-        const newUrl = URL.createObjectURL(filePreviewModel.file);
-        this.previewUrl.set(newUrl);
-        this.imageKey.update((k) => k + 1); // Increment key to show new image
-        this.cdr.detectChanges(); // Force change detection to show new image
-      }
+      const newUrl = URL.createObjectURL(filePreviewModel.file);
+      this.previewUrl.set(newUrl);
+      this.imageKey.update((k) => k + 1); // Increment key to show new image
+      this.cdr.detectChanges(); // Force change detection to show new image
     }
 
     this.fileUploaded.emit(filePreviewModel);

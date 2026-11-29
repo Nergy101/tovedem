@@ -12,7 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { debounceTime, filter, firstValueFrom, tap } from 'rxjs';
 import { LosseVerkoop } from '../../../models/domain/losse-verkoop.model';
 import { Reservering } from '../../../models/domain/reservering.model';

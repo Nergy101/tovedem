@@ -18,7 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterModule } from '@angular/router';
 import { ReCaptchaV3Service } from 'ng-recaptcha-2';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { Subscription } from 'rxjs';
 import { ContactFormModel } from '../../../models/form-models/contact-form.model';
 import { PocketbaseService } from '../../../shared/services/pocketbase.service';

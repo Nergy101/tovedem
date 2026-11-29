@@ -18,7 +18,6 @@ import {
   RecaptchaSettings,
   RecaptchaV3Module,
 } from 'ng-recaptcha-2';
-import { provideToastr } from 'ngx-toastr';
 import { Environment } from '../environment';
 import { environment } from '../environment/environment.dev';
 import { routes } from './app.routes';
@@ -50,10 +49,6 @@ export const appConfig: ApplicationConfig = {
       })
     ),
     provideHttpClient(withInterceptors([errorInterceptor])),
-    provideToastr({
-      preventDuplicates: true,
-      positionClass: 'toast-bottom-right',
-    }),
     {
       provide: ErrorHandler,
       useClass: CustomErrorHandlerService,

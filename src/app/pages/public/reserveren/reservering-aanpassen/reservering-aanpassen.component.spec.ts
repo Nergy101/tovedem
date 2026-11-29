@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../shared/services/toastr.service';
 import { DateTime } from 'luxon';
 import { of } from 'rxjs';
 

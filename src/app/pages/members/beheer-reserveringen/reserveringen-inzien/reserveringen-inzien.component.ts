@@ -27,7 +27,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../shared/services/toastr.service';
 import { Observable, lastValueFrom, map, startWith } from 'rxjs';
 import { LosseVerkoop } from '../../../../models/domain/losse-verkoop.model';
 import { Reservering } from '../../../../models/domain/reservering.model';

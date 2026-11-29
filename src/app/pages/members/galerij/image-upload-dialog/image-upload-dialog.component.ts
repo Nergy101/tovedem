@@ -5,8 +5,8 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ToastrService } from 'ngx-toastr';
-import { FilePreviewModel } from 'ngx-awesome-uploader';
+import { ToastrService } from '../../../../shared/services/toastr.service';
+import { FilePreviewModel } from '../../../../shared/components/tovedem-file-picker/file-preview.model';
 import { ErrorService } from '../../../../shared/services/error.service';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';
 import { ImagePickerWithPreviewComponent } from '../../../../shared/components/image-picker-with-preview/image-picker-with-preview.component';
@@ -35,7 +35,7 @@ export class ImageUploadDialogComponent {
   selectedFile?: File;
 
   onFileUploaded(filePreviewModel: FilePreviewModel): void {
-    if (filePreviewModel?.file instanceof File) {
+    if (filePreviewModel?.file) {
       this.selectedFile = filePreviewModel.file;
     }
   }

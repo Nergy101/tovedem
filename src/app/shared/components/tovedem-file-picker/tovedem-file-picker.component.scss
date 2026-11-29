@@ -4,61 +4,53 @@
   width: 100%;
 }
 
-// Make sure ngx-awesome-uploader and all its content is visible
-::ng-deep {
-  ngx-awesome-uploader {
-    display: block !important;
-    width: 100%;
-    min-height: 100px;
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  min-height: 100px;
+  padding: 2em;
+  text-align: center;
+  border: 2px dashed var(--mat-sys-outline-variant, #ccc);
+  border-radius: 4px;
+  background-color: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible,
+  &.drag-over {
+    border-color: var(--mat-sys-primary);
+    background-color: var(--mat-sys-surface-container);
+    outline: none;
   }
-  
-  // Hide duplicate file inputs - only keep one visible
-  ngx-awesome-uploader input[type="file"] {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    z-index: 10;
-    top: 0;
-    left: 0;
-  }
-  
-  // Hide all but the first file input
-  ngx-awesome-uploader input[type="file"]:not(:first-of-type) {
-    display: none !important;
-  }
-  
-  // Ensure buttons are visible and clickable
-  ngx-awesome-uploader button,
-  ngx-awesome-uploader .file-picker-button,
-  ngx-awesome-uploader [role="button"],
-  ngx-awesome-uploader [class*="button"],
-  ngx-awesome-uploader a[class*="picker"] {
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    cursor: pointer !important;
-    z-index: 5 !important;
-    position: relative !important;
-  }
-  
-  // Style the drag-and-drop area to be visible
-  ngx-awesome-uploader .file-drop-container,
-  ngx-awesome-uploader .file-drop-wrapper,
-  ngx-awesome-uploader .file-drop-content,
-  ngx-awesome-uploader .file-drop-area,
-  ngx-awesome-uploader .file-drop-zone,
-  ngx-awesome-uploader > div:first-child {
-    display: block !important;
-    visibility: visible !important;
-    border: 2px dashed #ccc;
-    padding: 2em;
-    text-align: center;
-    border-radius: 4px;
-    background-color: var(--mat-sys-surface-container-low);
-    min-height: 100px;
-    position: relative;
-    cursor: pointer;
-  }
+}
+
+.drop-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  color: var(--mat-sys-primary);
+}
+
+.drop-text {
+  margin: 0;
+}
+
+.drop-link {
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+}
+
+.drop-hint {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.file-input {
+  display: none;
 }

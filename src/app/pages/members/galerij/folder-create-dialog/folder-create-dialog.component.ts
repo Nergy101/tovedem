@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../shared/services/toastr.service';
 import { Voorstelling } from '../../../../models/domain/voorstelling.model';
 import { ErrorService } from '../../../../shared/services/error.service';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';

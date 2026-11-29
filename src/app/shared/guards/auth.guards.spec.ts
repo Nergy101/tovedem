@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../services/toastr.service';
 import { AuthService } from '../services/auth.service';
 import { globalAdminGuard, loggedInGuard } from './auth.guards';
 

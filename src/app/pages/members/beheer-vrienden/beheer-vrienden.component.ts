@@ -19,7 +19,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Title } from '@angular/platform-browser';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { lastValueFrom, debounceTime, tap } from 'rxjs';
 import { Sponsor } from '../../../models/domain/sponsor.model';
 import { VriendVerzoek } from '../../../models/domain/vriend-verzoek.model';

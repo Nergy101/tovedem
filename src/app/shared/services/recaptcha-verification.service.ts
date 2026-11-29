@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from './toastr.service';
 import { Environment } from '../../../environment';
 
 /**

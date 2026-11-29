@@ -31,7 +31,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import confetti from 'canvas-confetti';
 import { ReCaptchaV3Service } from 'ng-recaptcha-2';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { BaseModel } from 'pocketbase';
 import { Subscription } from 'rxjs';
 import { Environment } from '../../../../environment';

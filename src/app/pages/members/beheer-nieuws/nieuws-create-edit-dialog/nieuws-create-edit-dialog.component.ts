@@ -22,7 +22,7 @@ import {
 import { MatFormField } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
-import { FilePreviewModel } from 'ngx-awesome-uploader';
+import { FilePreviewModel } from '../../../../shared/components/tovedem-file-picker/file-preview.model';
 import { QuillModule } from 'ngx-quill';
 import { Nieuws } from '../../../../models/domain/nieuws.model';
 import { ImagePickerWithPreviewComponent } from '../../../../shared/components/image-picker-with-preview/image-picker-with-preview.component';

@@ -15,7 +15,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../../shared/services/toastr.service';
 import { lastValueFrom } from 'rxjs';
 import {
   Draaiboek,
