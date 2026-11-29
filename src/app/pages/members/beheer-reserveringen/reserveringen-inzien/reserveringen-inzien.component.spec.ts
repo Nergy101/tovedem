@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MatSelectChange } from '@angular/material/select';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../shared/services/toastr.service';
 
 import { ReserveringenInzienComponent } from './reserveringen-inzien.component';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';

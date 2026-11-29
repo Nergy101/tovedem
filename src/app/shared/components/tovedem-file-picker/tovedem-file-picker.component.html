@@ -1,10 +1,28 @@
-<!--? https://www.npmjs.com/package/ngx-awesome-uploader#install -->
-<ngx-awesome-uploader
-  [adapter]="adapter"
-  [uploadType]="'single'"
-  [fileExtensions]="['jpg', 'jpeg', 'png', 'gif', 'webp']"
-  [fileMaxSize]="10"
-  [showPreviewContainer]="false"
-  (uploadSuccess)="internalOnFileUploaded($event)"
+<div
+  class="drop-zone"
+  [class.drag-over]="dragOver()"
+  role="button"
+  tabindex="0"
+  aria-label="Kies een afbeelding of sleep er een hierheen"
+  (click)="openPicker()"
+  (keydown.enter)="openPicker()"
+  (keydown.space)="$event.preventDefault(); openPicker()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
 >
-</ngx-awesome-uploader>
+  <mat-icon class="drop-icon">cloud_upload</mat-icon>
+  <p class="drop-text">
+    Sleep een afbeelding hierheen of <span class="drop-link">klik om te kiezen</span>
+  </p>
+  <p class="drop-hint">
+    {{ fileExtensions.join(', ') }} &middot; max {{ fileMaxSize }} MB
+  </p>
+</div>
+<input
+  #fileInput
+  type="file"
+  class="file-input"
+  [accept]="accept"
+  (change)="onInputChange($event)"
+/>

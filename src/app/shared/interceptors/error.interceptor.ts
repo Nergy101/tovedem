@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../services/toastr.service';
 import { ErrorService } from '../services/error.service';
 
 /**

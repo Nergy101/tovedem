@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { lastValueFrom } from 'rxjs';
 import { Speler } from '../../../models/domain/speler.model';
 import { AuthService } from '../../../shared/services/auth.service';

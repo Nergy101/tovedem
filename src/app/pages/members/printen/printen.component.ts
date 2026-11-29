@@ -23,7 +23,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterModule } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { Reservering } from '../../../models/domain/reservering.model';
 import { Sponsor } from '../../../models/domain/sponsor.model';
 import { Voorstelling } from '../../../models/domain/voorstelling.model';
@@ -596,7 +596,6 @@ export class PrintenComponent implements OnInit {
         'Kan niet printen',
         {
           timeOut: 10000,
-          enableHtml: true,
         }
       );
       // Navigate to reserveringen page after a short delay

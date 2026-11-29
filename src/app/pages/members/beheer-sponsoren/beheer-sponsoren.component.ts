@@ -17,7 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { lastValueFrom, debounceTime, tap } from 'rxjs';
 import { Sponsor } from '../../../models/domain/sponsor.model';
 import { AuthService } from '../../../shared/services/auth.service';

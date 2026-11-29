@@ -32,7 +32,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { QuillModule } from 'ngx-quill';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../../shared/services/toastr.service';
 import { Gebruiker } from '../../../../models/domain/gebruiker.model';
 import { Groep } from '../../../../models/domain/groep.model';
 import { Rol } from '../../../../models/domain/rol.model';

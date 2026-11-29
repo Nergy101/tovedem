@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ErrorHandler, Injectable, Injector, inject } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from './toastr.service';
 import { ErrorService } from './error.service';
 
 /**

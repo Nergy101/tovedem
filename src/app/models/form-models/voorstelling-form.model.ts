@@ -1,6 +1,6 @@
 import { Groep } from '../domain/groep.model';
 import { Speler } from '../domain/speler.model';
-import { FilePreviewModel } from 'ngx-awesome-uploader';
+import { FilePreviewModel } from '../../shared/components/tovedem-file-picker/file-preview.model';
 
 /**
  * Form model for voorstelling (performance) create/edit form

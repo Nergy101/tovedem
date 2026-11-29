@@ -34,7 +34,7 @@ import { MatFormField } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
-import { FilePreviewModel } from 'ngx-awesome-uploader';
+import { FilePreviewModel } from '../../../../shared/components/tovedem-file-picker/file-preview.model';
 import { QuillModule } from 'ngx-quill';
 import { Groep } from '../../../../models/domain/groep.model';
 import { Speler } from '../../../../models/domain/speler.model';

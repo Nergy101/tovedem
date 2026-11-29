@@ -1,0 +1,31 @@
+@for (group of [{ cls: 'toast-bottom-right', items: bottomRight() }, { cls: 'toast-top-right', items: topRight() }]; track group.cls) {
+  @if (group.items.length) {
+    <div [class]="'toast-container ' + group.cls" aria-live="polite">
+      @for (toast of group.items; track toast.id) {
+        <div
+          [class]="'ngx-toastr toast-' + toast.type"
+          [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+          tabindex="0"
+          (click)="toastr.remove(toast.id)"
+          (keydown.enter)="toastr.remove(toast.id)"
+          (keydown.escape)="toastr.remove(toast.id)"
+          (mouseenter)="toastr.pause(toast.id)"
+          (mouseleave)="toastr.resume(toast.id)"
+        >
+          <button
+            type="button"
+            class="toast-close-button"
+            aria-label="Sluiten"
+            (click)="$event.stopPropagation(); toastr.remove(toast.id)"
+          >&times;</button>
+          @if (toast.title) {
+            <div class="toast-title">{{ toast.title }}</div>
+          }
+          @if (toast.message) {
+            <div class="toast-message">{{ toast.message }}</div>
+          }
+        </div>
+      }
+    </div>
+  }
+}

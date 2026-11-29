@@ -19,7 +19,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
-import { ToastrService } from 'ngx-toastr';
+import { ToastrService } from '../../../shared/services/toastr.service';
 import { debounceTime, lastValueFrom, tap } from 'rxjs';
 import { Gebruiker } from '../../../models/domain/gebruiker.model';
 import { AuthService } from '../../../shared/services/auth.service';
