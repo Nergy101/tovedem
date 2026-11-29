@@ -328,6 +328,7 @@ export class ReserverenComponent implements OnInit {
   voorstellingRegie = signal('');
   voorstellingOmschrijving = signal('');
   voorstellingAfbeelding = signal('');
+  voorstellingAfbeeldingUrl = signal('');
   voorstellingCollectionId = signal('');
   voorstellingRecordId = signal('');
   voorstellingPrijs = signal<number | null>(null);
@@ -382,6 +383,13 @@ export class ReserverenComponent implements OnInit {
       this.voorstellingRegie.set(voorstelling.regie ?? '');
       this.voorstellingOmschrijving.set(voorstelling.omschrijving ?? '');
       this.voorstellingAfbeelding.set(voorstelling.afbeelding ?? '');
+      // Zelfde aanpak als de voorstelling-card: SDK + geconfigureerde baseUrl + thumbnail
+      const afbeeldingUrl = voorstelling.afbeelding
+        ? this.client.directClient.files.getURL(voorstelling, voorstelling.afbeelding, {
+            thumb: '0x800',
+          })
+        : '';
+      this.voorstellingAfbeeldingUrl.set(afbeeldingUrl);
       this.voorstellingCollectionId.set(voorstelling.collectionId);
       this.voorstellingRecordId.set(voorstelling.id);
       this.voorstellingPrijs.set(voorstelling.prijs_per_kaartje ?? null);
@@ -402,7 +410,7 @@ export class ReserverenComponent implements OnInit {
         description:
           voorstelling.omschrijving ||
           `Reserveer voor ${voorstelling.titel} door ${groep.naam}`,
-        url: `https://tovedem.nergy.space/reserveren?voorstellingid=${voorstelling.id}`,
+        url: `https://tovedem.nergy.space/reserveren?voorstellingId=${voorstelling.id}`,
         type: 'website',
         siteName: 'Tovedem',
       });
@@ -422,7 +430,7 @@ export class ReserverenComponent implements OnInit {
         },
         description: voorstelling.omschrijving,
         ...(voorstelling.afbeelding && {
-          image: `https://pocketbase.nergy.space/api/files/${voorstelling.collectionId}/${voorstelling.id}/${voorstelling.afbeelding}`,
+          image: afbeeldingUrl,
         }),
         performer: {
           name: groep.naam,
@@ -437,7 +445,7 @@ export class ReserverenComponent implements OnInit {
             price: voorstelling.prijs_per_kaartje,
             priceCurrency: 'EUR',
             availability: 'https://schema.org/InStock',
-            url: `https://tovedem.nergy.space/reserveren?voorstellingid=${voorstelling.id}`,
+            url: `https://tovedem.nergy.space/reserveren?voorstellingId=${voorstelling.id}`,
           },
         }),
       });
