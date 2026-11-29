@@ -25,7 +25,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterModule } from '@angular/router';
 import { MdbCarouselModule } from 'mdb-angular-ui-kit/carousel';
-import { ReCaptchaV3Service } from 'ng-recaptcha';
+import { ReCaptchaV3Service } from 'ng-recaptcha-2';
 import { ToastrService } from 'ngx-toastr';
 import { SinterklaasFormModel } from '../../../models/form-models/sinterklaas-form.model';
 import { PocketbaseService } from '../../../shared/services/pocketbase.service';

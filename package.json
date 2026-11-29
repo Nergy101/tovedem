@@ -41,7 +41,7 @@
     "luxon": "^3.7.2",
     "mdb-angular-ui-kit": "^11.0.0",
     "ng-apexcharts": "^3.2.0",
-    "ng-recaptcha": "^13.2.1",
+    "ng-recaptcha-2": "^22.0.1",
     "ngx-awesome-uploader": "^19.0.1",
     "ngx-material-timepicker": "^13.1.1",
     "ngx-quill": "^31.0.1",
@@ -72,5 +72,15 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
     "yauzl": "^3.4.0"
+  },
+  "overrides": {
+    "ngx-awesome-uploader": {
+      "@angular/common": "$@angular/common",
+      "@angular/core": "$@angular/core"
+    },
+    "ngx-toastr": {
+      "@angular/common": "$@angular/common",
+      "@angular/core": "$@angular/core"
+    }
   }
 }

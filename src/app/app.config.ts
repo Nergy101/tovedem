@@ -17,7 +17,7 @@ import {
   RECAPTCHA_V3_SITE_KEY,
   RecaptchaSettings,
   RecaptchaV3Module,
-} from 'ng-recaptcha';
+} from 'ng-recaptcha-2';
 import { provideToastr } from 'ngx-toastr';
 import { Environment } from '../environment';
 import { environment } from '../environment/environment.dev';
