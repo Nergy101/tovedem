@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, Routes } from '@angular/router';
 import type { BeheerTabblad } from './pages/members/beheer-tabbladen/beheer-tabbladen.component';
 import { getRequiredRoles } from './shared/constants/route-access.config';
 import { globalAdminGuard, loggedInGuard } from './shared/guards/auth.guards';
@@ -74,6 +74,14 @@ export const routes: Routes = [
       import('./pages/public/reserveren/reserveer-formulier/reserveren.component').then(
         (m) => m.ReserverenComponent,
       ),
+    // Zonder gekoppelde voorstelling (bijv. via QR-code tovedem.nl/reserveren)
+    // terugsturen naar de hoofdpagina om daar een voorstelling te kiezen.
+    canActivate: [
+      (route: ActivatedRouteSnapshot) =>
+        route.queryParamMap.get('voorstellingId')
+          ? true
+          : inject(Router).createUrlTree(['/']),
+    ],
   },
   {
     path: 'reservering-geslaagd',
