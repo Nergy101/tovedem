@@ -1,6 +1,6 @@
 {
   "name": "tovedem",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "scripts": {
     "ng": "ng",
     "start": "node scripts/set-version.mjs && ng serve",
