@@ -230,8 +230,26 @@
       </div>
     </div>
 
-    <!-- Right: theme toggle + hamburger (always visible) -->
+    <!-- Right: text size + theme toggle + hamburger (always visible) -->
     <div class="navbar-right">
+      <button
+        mat-icon-button
+        type="button"
+        class="text-size-toggle"
+        [attr.aria-label]="
+          'Tekstgrootte: ' +
+          textSizeService.label() +
+          '. Klik om de tekstgrootte te wijzigen'
+        "
+        (click)="cycleTextSize()"
+        [matTooltip]="
+          'Tekstgrootte: ' +
+          textSizeService.label() +
+          ' (klik om te wijzigen)'
+        "
+      >
+        <mat-icon aria-hidden="true">text_increase</mat-icon>
+      </button>
       <button
         mat-icon-button
         type="button"

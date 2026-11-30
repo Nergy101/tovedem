@@ -11,6 +11,17 @@
     0px 3px 4px 0px rgba(0, 0, 0, 0.14), 0px 1px 8px 0px rgba(0, 0, 0, 0.12);
 }
 
+// ─── Text size preference (set by TextSizeService on <html>) ────────────────
+// All app typography is rem-based (body is 1rem), so scaling the root
+// font-size scales everything, including Material's rem-based M3 tokens.
+html.text-size-lg {
+  font-size: 112.5%; // 18px base
+}
+
+html.text-size-xl {
+  font-size: 125%; // 20px base
+}
+
 // ─── Theme tokens ───────────────────────────────────────────────────────────
 // Single source of truth for app-level colors. Component styles should use
 // these var(--app-*) tokens instead of hardcoded hex values.
