@@ -15,7 +15,7 @@ import { ErrorService } from '../../../../shared/services/error.service';
 import { DateTimeService } from '../../../../shared/services/datetime.service';
 import { Reservering } from '../../../../models/domain/reservering.model';
 
-const FUTURE_UTC = '2026-12-01T19:00:00.000Z';
+const FUTURE_UTC = '2099-12-01T19:00:00.000Z';
 const PAST_UTC = '2020-01-01T19:00:00.000Z';
 
 function makeReservering(overrides: Partial<Reservering> = {}): Reservering {
