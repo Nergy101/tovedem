@@ -55,6 +55,18 @@
             </button>
           </div>
         }
+        @if (canManageThumbs() && fotos().length > 0) {
+          <div class="col-auto">
+            <button type="button" mat-fab extended color="primary" (click)="generateThumbs()" [disabled]="generatingThumbs()">
+              @if (generatingThumbs()) {
+                <mat-spinner diameter="18" class="button-spinner"></mat-spinner>
+              } @else {
+                <mat-icon>auto_awesome</mat-icon>
+              }
+              Thumbnails genereren
+            </button>
+          </div>
+        }
         <div class="col-auto">
           <span class="text-muted">
             Totaal: {{ fotos().length }} foto{{
@@ -77,6 +89,22 @@
             </p>
             <mat-progress-bar
               [mode]="progress.phase === 'zipping' ? 'indeterminate' : 'determinate'"
+              [value]="(progress.current / progress.total) * 100"
+            ></mat-progress-bar>
+          </div>
+        </div>
+      }
+      @if (thumbProgress(); as progress) {
+        <div class="row mb-2">
+          <div class="col">
+            <p class="download-progress-label">
+              Thumbnails genereren: {{ progress.current }} / {{ progress.total }}
+              @if (thumbEta(); as eta) {
+                · {{ eta }}
+              }
+            </p>
+            <mat-progress-bar
+              mode="determinate"
               [value]="(progress.current / progress.total) * 100"
             ></mat-progress-bar>
           </div>
@@ -116,6 +144,7 @@
               loading="lazy"
               decoding="async"
               [src]="getPhotoUrl(photo, '0x300')"
+              (load)="onImageLoad($event)"
               alt=""
             />
                 </div>

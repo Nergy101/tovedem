@@ -13,7 +13,6 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
 import { BreakpointService } from '../../shared/services/breakpoint.service';
 import { SideDrawerService } from '../../shared/services/side-drawer.service';
-import { TextSizeService } from '../../shared/services/text-size.service';
 import { ThemeService } from '../../shared/services/theme.service';
 
 @Component({
@@ -35,7 +34,6 @@ export class NavbarComponent {
   breakpointService = inject(BreakpointService);
   sideDrawerService = inject(SideDrawerService);
   themeService = inject(ThemeService);
-  textSizeService = inject(TextSizeService);
 
   @ViewChild('groepenMenu') groepenMenu?: MatMenu;
 
@@ -52,10 +50,6 @@ export class NavbarComponent {
 
   toggleTheme(): void {
     this.themeService.toggleTheme();
-  }
-
-  cycleTextSize(): void {
-    this.textSizeService.cycleTextSize();
   }
 
   toggleSideDrawer(): void {

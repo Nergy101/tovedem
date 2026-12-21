@@ -151,7 +151,13 @@ footer {
     margin-top: calc($spacing-16 + 2rem);
 
     @media (max-width: 1024px) {
-      margin-top: 10em;
+      // Op mobiel de drawer over de volle linkerhoogte laten lopen,
+      // van direct onder de top-navbar tot onderin het viewport.
+      position: fixed;
+      top: $spacing-16;
+      bottom: 0;
+      left: 0;
+      margin-top: 0;
     }
   }
 }
