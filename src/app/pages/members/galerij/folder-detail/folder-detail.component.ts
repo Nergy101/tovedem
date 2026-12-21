@@ -52,6 +52,7 @@ export class FolderDetailComponent implements OnInit {
   } | null>(null);
   generatingThumbs = signal(false);
   thumbProgress = signal<{ current: number; total: number } | null>(null);
+  private thumbStartTime: number | null = null;
   /** Aantal foto's dat per stap in het raster wordt gerenderd. */
   readonly pageSize = 50;
   visibleCount = signal(this.pageSize);
@@ -104,6 +105,23 @@ export class FolderDetailComponent implements OnInit {
       this.authService.isGlobalAdmin ||
       this.authService.userHasAnyRole(['admin'])
     );
+  });
+
+  /** Schatting van de resterende tijd op basis van de behaalde voortgangsnelheid. */
+  thumbEta = computed(() => {
+    const progress = this.thumbProgress();
+    if (!progress || this.thumbStartTime === null || progress.current === 0) {
+      return null;
+    }
+    const msPerImage = (Date.now() - this.thumbStartTime) / progress.current;
+    const remainingMs = (progress.total - progress.current) * msPerImage;
+    if (remainingMs <= 0) return null;
+    const totalSeconds = Math.round(remainingMs / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const formatted =
+      minutes > 0 ? `${minutes} min ${seconds}s` : `${totalSeconds}s`;
+    return `± ${formatted} resterend`;
   });
 
   async ngOnInit(): Promise<void> {
@@ -332,6 +350,7 @@ export class FolderDetailComponent implements OnInit {
     if (fotos.length === 0 || this.generatingThumbs()) return;
 
     this.generatingThumbs.set(true);
+    this.thumbStartTime = Date.now();
     this.thumbProgress.set({ current: 0, total: fotos.length });
 
     const batchSize = 3;
@@ -367,6 +386,7 @@ export class FolderDetailComponent implements OnInit {
       }
     } finally {
       this.generatingThumbs.set(false);
+      this.thumbStartTime = null;
       this.thumbProgress.set(null);
     }
   }
