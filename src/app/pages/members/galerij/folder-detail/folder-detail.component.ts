@@ -335,7 +335,7 @@ export class FolderDetailComponent implements OnInit {
     this.thumbProgress.set({ current: 0, total: fotos.length });
 
     const batchSize = 3;
-    const delayMs = 2000;
+    const delayMs = 1000;
     let failed = 0;
 
     try {
