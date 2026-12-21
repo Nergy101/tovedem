@@ -50,6 +50,8 @@ export class FolderDetailComponent implements OnInit {
     total: number;
     phase: 'downloading' | 'zipping';
   } | null>(null);
+  generatingThumbs = signal(false);
+  thumbProgress = signal<{ current: number; total: number } | null>(null);
   /** Aantal foto's dat per stap in het raster wordt gerenderd. */
   readonly pageSize = 50;
   visibleCount = signal(this.pageSize);
@@ -91,6 +93,13 @@ export class FolderDetailComponent implements OnInit {
   });
 
   canDeleteAlbum = computed(() => {
+    return (
+      this.authService.isGlobalAdmin ||
+      this.authService.userHasAnyRole(['admin'])
+    );
+  });
+
+  canManageThumbs = computed(() => {
     return (
       this.authService.isGlobalAdmin ||
       this.authService.userHasAnyRole(['admin'])
@@ -314,6 +323,65 @@ export class FolderDetailComponent implements OnInit {
     } finally {
       this.downloadingZip.set(false);
       this.downloadProgress.set(null);
+    }
+  }
+
+  /** Genereer thumbnails voor alle foto's in batches met pauzes, zodat de server niet overbelast wordt. */
+  async generateThumbs(): Promise<void> {
+    const fotos = this.fotos();
+    if (fotos.length === 0 || this.generatingThumbs()) return;
+
+    this.generatingThumbs.set(true);
+    this.thumbProgress.set({ current: 0, total: fotos.length });
+
+    const batchSize = 3;
+    const delayMs = 2000;
+    let failed = 0;
+
+    try {
+      for (let i = 0; i < fotos.length; i += batchSize) {
+        const batch = fotos.slice(i, i + batchSize);
+        const results = await Promise.all(
+          batch.map((filename) => this.fetchThumb(filename))
+        );
+        failed += results.filter((ok) => !ok).length;
+        this.thumbProgress.set({
+          current: Math.min(i + batchSize, fotos.length),
+          total: fotos.length,
+        });
+        if (i + batchSize < fotos.length) {
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
+      }
+
+      if (failed > 0) {
+        this.toastr.error(
+          `${failed} van ${fotos.length} thumbnails konden niet gegenereerd worden`,
+          'Deels mislukt'
+        );
+      } else {
+        this.toastr.success(
+          `Thumbnails gegenereerd voor ${fotos.length} foto's`,
+          'Gelukt!'
+        );
+      }
+    } finally {
+      this.generatingThumbs.set(false);
+      this.thumbProgress.set(null);
+    }
+  }
+
+  /** Request de thumb-URL; PocketBase genereert en cachet de thumb bij eerste toegang. */
+  private async fetchThumb(filename: string): Promise<boolean> {
+    const url = this.getPhotoUrl(filename, '0x300');
+    if (url === 'assets/Place-Holder-Image.jpg') return false;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return false;
+      await response.blob();
+      return true;
+    } catch {
+      return false;
     }
   }
 
