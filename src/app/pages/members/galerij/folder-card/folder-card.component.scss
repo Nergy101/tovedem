@@ -4,6 +4,10 @@
   width: 240px;
   overflow: visible;
 
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -19,6 +23,12 @@
         transform: rotate(-2deg) translate(-8px, 10px);
       }
     }
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    min-width: 0;
   }
 }
 
