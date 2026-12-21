@@ -6,9 +6,13 @@
 </div>
 <div mat-dialog-content class="container">
   <p>
-    Vink de voorstellingen aan waarvan
-    <strong>{{ gebruiker.name || gebruiker.username }}</strong> de foto's mag
-    bekijken.
+    <strong>Groep:</strong> {{ gebruiker.expand?.groep?.naam || 'Geen' }}<br>
+    <strong>Speler:</strong> {{ gebruiker.expand?.speler?.naam || 'Geen' }}
+  </p>
+  <p>
+    Vink extra, handmatige toegangen aan voor
+    <strong>{{ gebruiker.name || gebruiker.username }}</strong>. Bij Mejotos
+    kan toegang ook automatisch via de spelerslijst worden gegeven.
   </p>
 
   @if (loading()) {
@@ -62,7 +66,7 @@
   }
 </div>
 <div mat-dialog-actions align="end">
-  <span class="aantal">{{ aantalGeselecteerd() }} geselecteerd</span>
+  <span class="aantal">{{ aantalGeselecteerd() }} handmatig geselecteerd</span>
   <button mat-button mat-dialog-close [disabled]="saving()">Annuleren</button>
   <button type="button"
     mat-flat-button

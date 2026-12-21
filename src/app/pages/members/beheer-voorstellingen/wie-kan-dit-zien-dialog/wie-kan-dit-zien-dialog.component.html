@@ -1,0 +1,88 @@
+<div class="container header">
+  <h2 mat-dialog-title class="display-4">Wie kan dit zien?</h2>
+  <button mat-icon-button mat-dialog-close aria-label="Sluiten">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div mat-dialog-content class="container">
+  <p><strong>{{ data.voorstelling.titel }}</strong></p>
+
+  @if (loading()) {
+  <div class="center p-4">
+    <mat-spinner />
+  </div>
+  } @else if (loadError(); as error) {
+  <p class="text-danger">{{ error }}</p>
+  } @else if (!album()) {
+  <app-empty-state
+    icon="photo_library"
+    title="Geen album gekoppeld"
+    description="Aan deze voorstelling is geen album gekoppeld. Er is geen leden-toegang om weer te geven."
+  />
+  } @else {
+  <p>
+    Album: <strong>{{ album()!.naam }}</strong>
+    @if (album()!.jaar) {
+    ({{ album()!.jaar }})
+    }
+  </p>
+
+  @if (warning(); as warningText) {
+  <p class="toelichting">{{ warningText }}</p>
+  }
+
+  <p class="toelichting">
+    Verwachte toegang op basis van de optie-D-relaties. De PocketBase-regels
+    blijven leidend.
+  </p>
+  <p>{{ toegang().length }} gebruiker(s) met toegang.</p>
+
+  @if (toegang().length > 0) {
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Gebruiker</th>
+          <th scope="col">Groep</th>
+          <th scope="col">Speler</th>
+          <th scope="col">Waarom?</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of toegang(); track entry.gebruiker.id) {
+        <tr>
+          <td>
+            <strong>{{ entry.gebruiker.name || entry.gebruiker.username }}</strong>
+            <br />
+            <small>{{ entry.gebruiker.email }}</small>
+          </td>
+          <td>{{ entry.gebruiker.expand?.groep?.naam || 'Geen' }}</td>
+          <td>{{ entry.gebruiker.expand?.speler?.naam || 'Geen' }}</td>
+          <td>
+            @for (reden of entry.redenen; track reden) {
+            <div>{{ reden }}</div>
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  } @else {
+  <app-empty-state
+    icon="lock"
+    title="Geen gebruikers gevonden"
+    description="Geen gebruikers met toegang volgens de gekoppelde relaties."
+  />
+  }
+
+  <p class="toelichting">
+    Superusers staan niet in de collectie users en hebben altijd toegang.
+  </p>
+  }
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Sluiten</button>
+</div>

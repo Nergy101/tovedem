@@ -17,6 +17,7 @@ import { PocketbaseService } from '../../../../shared/services/pocketbase.servic
 import { FolderPhotoPreviewDialogComponent } from './folder-photo-preview-dialog/folder-photo-preview-dialog.component';
 import { FolderPhotoUploadDialogComponent } from './folder-photo-upload-dialog/folder-photo-upload-dialog.component';
 import { SkeletonGroupComponent } from '../../../../shared/components/skeleton/skeleton-group.component';
+import { WieKanDitZienDialogComponent } from '../../beheer-voorstellingen/wie-kan-dit-zien-dialog/wie-kan-dit-zien-dialog.component';
 
 @Component({
   selector: 'app-folder-detail',
@@ -104,6 +105,15 @@ export class FolderDetailComponent implements OnInit {
     return (
       this.authService.isGlobalAdmin ||
       this.authService.userHasAnyRole(['admin'])
+    );
+  });
+
+  canViewAccess = computed(() => {
+    const folder = this.folder();
+    return (
+      !!folder &&
+      (this.authService.isGlobalAdmin ||
+        this.authService.userHasAnyRole(['admin', 'bestuur', 'beheer']))
     );
   });
 
@@ -435,6 +445,23 @@ export class FolderDetailComponent implements OnInit {
       );
       this.toastr.error(errorMessage, 'Fout');
     }
+  }
+
+  openWieKanDitZienDialog(): void {
+    const voorstelling = this.folder()?.expand?.voorstelling;
+    if (!voorstelling?.id) {
+      this.toastr.error(
+        'Geen gekoppelde voorstelling om de toegang van te controleren',
+      );
+      return;
+    }
+
+    this.dialog.open(WieKanDitZienDialogComponent, {
+      data: { voorstelling },
+      hasBackdrop: true,
+      minWidth: '60vw',
+      maxWidth: '90vw',
+    });
   }
 
   goBack(): void {

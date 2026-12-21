@@ -56,11 +56,19 @@
           @if (loading()) {
           <app-skeleton-group type="card-grid" [count]="4" />
           } @else if (filteredFolders().length === 0) {
+          @if (kanAllesZien()) {
           <app-empty-state
             icon="photo_library"
             title="Geen fotoalbums voor Tovedem"
-            description="Er zijn nog geen fotoalbums voor Tovedem. Wacht tot er een album wordt aangemaakt."
+            description="Er zijn nog geen fotoalbums voor Tovedem."
           />
+          } @else {
+          <app-empty-state
+            icon="lock"
+            title="Geen toegang tot fotoalbums voor Tovedem"
+            description="Neem contact op met het bestuur als je toegang tot deze voorstellingen hebt."
+          />
+          }
           } @else {
           <div class="folders-grid">
             @for (folder of filteredFolders(); track folder.id) {
@@ -80,11 +88,19 @@
           @if (loading()) {
           <app-skeleton-group type="card-grid" [count]="4" />
           } @else if (filteredFolders().length === 0) {
+          @if (kanAllesZien()) {
           <app-empty-state
             icon="photo_library"
             title="Geen fotoalbums voor Cloos"
-            description="Er zijn nog geen fotoalbums voor Cloos. Wacht tot er een album wordt aangemaakt."
+            description="Er zijn nog geen fotoalbums voor Cloos."
           />
+          } @else {
+          <app-empty-state
+            icon="lock"
+            title="Geen toegang tot fotoalbums voor Cloos"
+            description="Neem contact op met het bestuur als je toegang tot deze voorstellingen hebt."
+          />
+          }
           } @else {
           <div class="folders-grid">
             @for (folder of filteredFolders(); track folder.id) {
@@ -104,11 +120,19 @@
           @if (loading()) {
           <app-skeleton-group type="card-grid" [count]="4" />
           } @else if (filteredFolders().length === 0) {
+          @if (kanAllesZien()) {
           <app-empty-state
             icon="photo_library"
             title="Geen fotoalbums voor Mejoto's"
-            description="Er zijn nog geen fotoalbums voor Mejoto's. Wacht tot er een album wordt aangemaakt."
+            description="Er zijn nog geen fotoalbums voor Mejoto's."
           />
+          } @else {
+          <app-empty-state
+            icon="lock"
+            title="Geen toegang tot fotoalbums voor Mejoto's"
+            description="Neem contact op met het bestuur als je toegang tot deze voorstellingen hebt."
+          />
+          }
           } @else {
           <div class="folders-grid">
             @for (folder of filteredFolders(); track folder.id) {

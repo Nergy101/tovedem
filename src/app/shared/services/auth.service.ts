@@ -104,13 +104,15 @@ export class AuthService {
 
   /** True if user can see the Beheer section in the sidenav. */
   canAccessBeheerSection = computed(
-    () => this.userHasAnyRole(['admin', 'bestuur']) || this.isGlobalAdmin,
+    () =>
+      this.userHasAnyRole(['admin', 'bestuur', 'beheer']) ||
+      this.isGlobalAdmin,
   );
 
   /** True if user can see the Galerij section. */
   canAccessGalerij = computed(
     () =>
-      this.userHasAnyRole(['admin', 'bestuur', 'commissie', 'lid']) ||
+      this.userHasAnyRole(['admin', 'bestuur', 'beheer', 'commissie', 'lid']) ||
       this.isGlobalAdmin,
   );
 

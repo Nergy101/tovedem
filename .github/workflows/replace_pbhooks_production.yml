@@ -2,19 +2,27 @@ name: 🚀 Deploy pb_hooks (Tovedem Production)
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["🚀 Deploy Angular App"]
-    branches: ["main"]
-    types:
-      - completed
-  push:
-    branches: ["main"]
-    paths:
-      - "pb_hooks/**"
+    inputs:
+      production:
+        description: "Deploy pb_hooks to production (manual confirmation only)"
+        required: true
+        type: boolean
+        default: false
 
 jobs:
+  playwright-test:
+    if: ${{ inputs.production }}
+    uses: ./.github/workflows/playwright-check.yml
+    with:
+      pb_url: https://pocketbase.nergy.space
+      pb_auth_collection: _superusers
+    secrets:
+      test_pb_email: ${{ secrets.TEST_PB_EMAIL }}
+      test_pb_password: ${{ secrets.TEST_PB_PASSWORD }}
+
   ReplaceHooksFolderWithLatest:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    needs: playwright-test
+    if: ${{ inputs.production }}
     runs-on: ubuntu-latest
     environment: Tovedem Production
     steps:

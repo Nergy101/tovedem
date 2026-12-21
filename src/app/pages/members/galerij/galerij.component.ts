@@ -14,8 +14,14 @@ import { FolderCardComponent } from './folder-card/folder-card.component';
 import { FolderCreateDialogComponent } from './folder-create-dialog/folder-create-dialog.component';
 import { SkeletonGroupComponent } from '../../../shared/components/skeleton/skeleton-group.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { Groep } from '../../../models/domain/groep.model';
+import {
+  filterGalerijFolders,
+  getGalerijTabGroupIds,
+  GalerijTab,
+} from './galerij.utils';
 
-type TabType = 'alle' | 'tovedem' | 'cloos' | 'mejotos';
+type TabType = GalerijTab;
 
 @Component({
   selector: 'app-galerij',
@@ -44,7 +50,7 @@ export class GalerijComponent implements OnInit {
       this.authService.userHasAnyRole(['admin'])
   );
 
-  // Beheerders zien alle albums; leden alleen die van gekoppelde voorstellingen
+  // PocketBase returns the albums allowed by the option-D rule.
   kanAllesZien = computed(
     () =>
       this.authService.isGlobalAdmin ||
@@ -54,6 +60,7 @@ export class GalerijComponent implements OnInit {
   loading = signal(false);
   fileToken = signal<string | null>(null);
   allFolders = signal<VoorstellingFolder[]>([]);
+  groepen = signal<Groep[]>([]);
   activeTab = signal<TabType>('alle');
   loadedCovers = signal<Set<string>>(new Set());
 
@@ -65,46 +72,35 @@ export class GalerijComponent implements OnInit {
       .every((folder) => loaded.has(folder.id));
   });
 
-  // Filter folders based on active tab
-  filteredFolders = computed(() => {
-    const folders = this.allFolders();
-    const tab = this.activeTab();
+  tabGroupIds = computed(() => getGalerijTabGroupIds(this.groepen()));
 
-    if (tab === 'alle') {
-      return folders;
-    }
-
-    // Map tab to groep prefix (first 3 chars of group name)
-    const groepPrefixMap: Record<TabType, string> = {
-      alle: '',
-      tovedem: 'Tov',
-      cloos: 'Clo',
-      mejotos: 'Mej',
-    };
-
-    const prefix = groepPrefixMap[tab];
-
-    return folders.filter((folder) => {
-      // Get the groep name from the nested expand
-      const groepNaam = folder.expand?.voorstelling?.expand?.groep?.naam;
-      // Use includes like other components do for groep filtering
-      return groepNaam && groepNaam.includes(prefix);
-    });
-  });
+  filteredFolders = computed(() =>
+    filterGalerijFolders(
+      this.allFolders(),
+      this.activeTab(),
+      this.tabGroupIds(),
+    ),
+  );
 
   async ngOnInit(): Promise<void> {
     this.loading.set(true);
     try {
       this.fileToken.set(await this.client.getFileToken());
 
-      const folders = (await this.client.directClient
-        .collection('voorstellingen_folders')
-        .getFullList({
-          expand: 'voorstelling,voorstelling.groep',
-          sort: '-voorstelling.datum_tijd_1,naam',
-        })) as unknown as VoorstellingFolder[];
+      const [folders, groepen] = await Promise.all([
+        this.client.directClient
+          .collection('voorstellingen_folders')
+          .getFullList({
+            expand: 'voorstelling,voorstelling.groep',
+            sort: '-voorstelling.datum_tijd_1,naam',
+          }),
+        this.client.directClient
+          .collection('groepen')
+          .getFullList<Groep>({ sort: 'naam' }),
+      ]);
 
-      this.allFolders.set(folders);
+      this.allFolders.set(folders as unknown as VoorstellingFolder[]);
+      this.groepen.set(groepen);
     } catch (error) {
       console.error('Error loading folders:', error);
       this.toastr.error('Fout bij het laden van de galerij');

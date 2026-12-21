@@ -1,0 +1,49 @@
+name: Playwright Test checks
+
+on:
+  workflow_call:
+    inputs:
+      pb_url:
+        description: Test PocketBase origin
+        required: true
+        type: string
+      pb_auth_collection:
+        description: Test PocketBase auth collection
+        required: false
+        type: string
+        default: _superusers
+    secrets:
+      test_pb_email:
+        description: Test PocketBase superuser email
+        required: true
+      test_pb_password:
+        description: Test PocketBase superuser password
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tovedem-playwright-test
+  cancel-in-progress: false
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright Test checks
+        run: npm run test:playwright
+        env:
+          PB_URL: ${{ inputs.pb_url }}
+          PB_AUTH_COLLECTION: ${{ inputs.pb_auth_collection }}
+          PB_EMAIL: ${{ secrets.test_pb_email }}
+          PB_PASSWORD: ${{ secrets.test_pb_password }}

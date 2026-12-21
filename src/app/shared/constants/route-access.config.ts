@@ -64,7 +64,7 @@ export const ROUTE_ACCESS_CONFIG: RouteAccessEntry[] = [
   {
     path: 'beheer-leden',
     label: 'Beheer leden (+ aanmeldingen)',
-    access: ['admin', 'bestuur'],
+    access: ['admin', 'bestuur', 'beheer'],
   },
   {
     path: 'beheer-spelers',
@@ -109,12 +109,12 @@ export const ROUTE_ACCESS_CONFIG: RouteAccessEntry[] = [
   {
     path: 'galerij',
     label: 'Galerij',
-    access: ['admin', 'bestuur', 'commissie', 'lid'],
+    access: ['admin', 'bestuur', 'beheer', 'commissie', 'lid'],
   },
   {
     path: 'galerij/:folderId',
     label: 'Galerij folder',
-    access: ['admin', 'bestuur', 'commissie', 'lid'],
+    access: ['admin', 'bestuur', 'beheer', 'commissie', 'lid'],
   },
   {
     path: 'beheer-nieuws',

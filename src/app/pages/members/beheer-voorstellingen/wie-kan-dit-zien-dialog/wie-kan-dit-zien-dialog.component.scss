@@ -1,0 +1,14 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toelichting {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.table-responsive {
+  max-height: 55vh;
+  overflow: auto;
+}

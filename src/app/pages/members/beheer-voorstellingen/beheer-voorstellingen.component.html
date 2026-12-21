@@ -66,6 +66,7 @@
           <th scope="col">Publiceren</th>
           <th scope="col"></th>
           <th scope="col"></th>
+          <th scope="col"></th>
           @if (!!authService.isGlobalAdmin) {
           <th scope="col"></th>
           }
@@ -113,6 +114,17 @@
             }
           </td>
           <td>
+            <button
+              type="button"
+              mat-stroked-button
+              (click)="openWieKanDitZienDialog(item)"
+              aria-label="Wie kan dit zien?"
+            >
+              <mat-icon>visibility</mat-icon>
+              Wie kan dit zien?
+            </button>
+          </td>
+          <td>
             <button type="button" mat-icon-button (click)="openEditDialog(item)" aria-label="Bewerken">
               <mat-icon>edit</mat-icon>
             </button>
@@ -155,7 +167,7 @@
         </tr>
         } @empty {
         <tr>
-          <td colspan="10" style="text-align: center; padding: 2em">
+          <td colspan="11" style="text-align: center; padding: 2em">
             {{ archief ? 'Geen gearchiveerde voorstellingen' : 'Geen actuele voorstellingen' }}
           </td>
         </tr>

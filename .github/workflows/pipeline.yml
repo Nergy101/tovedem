@@ -4,7 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Force Deploy"
+        description: "Deploy to Test/acceptance"
+        required: true
+        type: boolean
+        default: false
+      production:
+        description: "Deploy to production (manual confirmation only)"
         required: true
         type: boolean
         default: false
@@ -37,9 +42,20 @@ jobs:
           name: build-artifact
           path: dist/
 
-  build-and-push-docker-image:
+  playwright-test:
     if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy) }}
     needs: build-angular-app
+    uses: ./.github/workflows/playwright-check.yml
+    with:
+      pb_url: https://pocketbase.nergy.space
+      pb_auth_collection: _superusers
+    secrets:
+      test_pb_email: ${{ secrets.TEST_PB_EMAIL }}
+      test_pb_password: ${{ secrets.TEST_PB_PASSWORD }}
+
+  build-and-push-docker-image:
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy) }}
+    needs: [build-angular-app, playwright-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -69,7 +85,7 @@ jobs:
 
   # Stage: deploy
   nergy-acceptance-deploy:
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy) }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.production == false) }}
     needs: build-and-push-docker-image
     runs-on: ubuntu-latest
     environment: Nergy Acceptance
@@ -102,7 +118,7 @@ jobs:
 
   # Stage: deploy (VM 2)
   tovedem-production-deploy:
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.production }}
     needs: build-and-push-docker-image
     runs-on: ubuntu-latest
     environment: Tovedem Production

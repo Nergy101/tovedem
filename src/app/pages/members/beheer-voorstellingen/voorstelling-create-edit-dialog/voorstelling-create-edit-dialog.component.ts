@@ -43,6 +43,10 @@ import { VoorstellingFormModel } from '../../../../models/form-models/voorstelli
 import { ImagePickerWithPreviewComponent } from '../../../../shared/components/image-picker-with-preview/image-picker-with-preview.component';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';
 import { DateTimeService } from '../../../../shared/services/datetime.service';
+import {
+  appendSpelers,
+  getBestaandeSpelers,
+} from '../voorstelling-spelers.utils';
 
 @Component({
   selector: 'app-voorstelling-create-edit-dialog',
@@ -206,7 +210,10 @@ export class VoorstellingCreateEditDialogComponent implements OnInit {
           this.existingVoorstelling.beschikbare_stoelen_datum_tijd_2,
         prijs_per_kaartje: this.existingVoorstelling.prijs_per_kaartje,
         publicatie_datum: publicatieDatumAmsterdam?.toJSDate() ?? null,
-        selectedSpelers: [],
+        selectedSpelers: getBestaandeSpelers(
+          this.existingVoorstelling,
+          this.spelers(),
+        ),
         afbeelding: null,
       });
     }
@@ -288,9 +295,7 @@ export class VoorstellingCreateEditDialogComponent implements OnInit {
 
     const formDataObj = this.objectToFormData(voorstelling);
 
-    formData.selectedSpelers?.forEach((s) => {
-      formDataObj.append('spelers', s.id);
-    });
+    appendSpelers(formDataObj, formData.selectedSpelers);
 
     if (formData.afbeelding?.file) {
       // Ensure the file is properly appended to FormData

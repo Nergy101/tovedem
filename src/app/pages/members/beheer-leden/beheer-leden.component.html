@@ -91,8 +91,8 @@
               <th scope="col">Avatar</th>
               <th scope="col">Rollen</th>
               <th scope="col">Groep</th>
-              <th scope="col">Galerij</th>
-              <!-- <th scope="col">Speler</th> -->
+              <th scope="col">Speler</th>
+              <th scope="col">Galerij (handmatig)</th>
               @if (!!authService.isGlobalAdmin) {
               <th></th>
               <th></th>
@@ -151,22 +151,14 @@
                 {{ gebruiker.expand?.groep?.naam }}
               </td>
               <td>
+                {{ gebruiker.expand?.speler?.naam || 'Geen' }}
+              </td>
+              <td>
                 <span class="galerij-toegang">
                   <mat-icon>photo_library</mat-icon>
                   {{ gebruiker.galerij_voorstellingen?.length ?? 0 }}
                 </span>
               </td>
-              <!-- <td>
-                            {{gebruiker.expand?.speler?.naam}}
-                        </td>
-                        <td>
-                            @if(!!gebruiker.expand?.speler)
-                            {
-                            <button mat-stroked-button disabled>
-                                Voorstellingen
-                            </button>
-                            }
-                        </td> -->
 
               @if (!!authService.isGlobalAdmin) {
               <td>

@@ -18,6 +18,18 @@
           }
         }
       </div>
+      @if (canViewAccess()) {
+        <div class="col-12 col-md-auto">
+          <button type="button"
+            mat-stroked-button
+            (click)="openWieKanDitZienDialog()"
+            aria-label="Wie kan dit zien?"
+          >
+            <mat-icon>visibility</mat-icon>
+            Wie kan dit zien?
+          </button>
+        </div>
+      }
       @if (canDeleteAlbum()) {
         <div class="col-12 col-md-auto">
           <button type="button"

@@ -34,6 +34,7 @@ import { ThemeService } from '../../../shared/services/theme.service';
 import { ErrorService } from '../../../shared/services/error.service';
 import { DateTimeService } from '../../../shared/services/datetime.service';
 import { VoorstellingCreateEditDialogComponent } from './voorstelling-create-edit-dialog/voorstelling-create-edit-dialog.component';
+import { WieKanDitZienDialogComponent } from './wie-kan-dit-zien-dialog/wie-kan-dit-zien-dialog.component';
 import { MatCardModule } from '@angular/material/card';
 import { AmsterdamDatePipe } from '../../../shared/pipes/amsterdam-date.pipe';
 import { SkeletonGroupComponent } from '../../../shared/components/skeleton/skeleton-group.component';
@@ -138,6 +139,15 @@ export class BeheerVoorstellingenComponent implements OnInit {
       this.toastr.success(`Voorstelling ${updated.titel} aangepast.`);
       await this.ngOnInit();
     }
+  }
+
+  openWieKanDitZienDialog(voorstelling: Voorstelling): void {
+    this.dialog.open(WieKanDitZienDialogComponent, {
+      data: { voorstelling },
+      hasBackdrop: true,
+      minWidth: '60vw',
+      maxWidth: '90vw',
+    });
   }
 
   async delete(id: string): Promise<void> {

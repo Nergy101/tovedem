@@ -145,22 +145,35 @@ The app is now reachable at `http://<host>:4200`.
 
 ## CI/CD pipeline
 
-Deployments run automatically via GitHub Actions (`.github/workflows/pipeline.yml`) on every push to `main`.
+Pushes to `main` run the checks via GitHub Actions (`.github/workflows/pipeline.yml`)
+and deploy only to Test/acceptance. Production requires an explicit manual
+`workflow_dispatch` with `deploy=true` and `production=true`, plus the production
+environment approval.
 
 ### Stages
 
 | Stage | What happens |
 |---|---|
 | **build-angular-app** | Installs deps, runs tests, builds with `npm run build:prod`, uploads `dist/` as an artifact |
+| **playwright-test** | Runs `npm run test:playwright` against Test PocketBase and a local frontend from the same commit; required before the Docker image can be pushed |
 | **build-and-push-docker-image** | Builds the Docker image using `Dockerfile.cd` (copies the pre-built artifact), pushes `nergy101/tovedem:latest` and a version tag to Docker Hub for `linux/arm64` and `linux/amd64` |
-| **nergy-acceptance-deploy** | SSHes into the Nergy Acceptance VM, pulls the new image, and runs `docker compose up -d` — requires the **Nergy Acceptance** GitHub environment to be approved |
-| **tovedem-production-deploy** | Same, but targets the Tovedem Production VM — requires the **Tovedem Production** GitHub environment to be approved |
+| **nergy-acceptance-deploy** | Deploys to the Nergy Acceptance (Test) VM on pushes to `main` and manual Test deploys — requires the **Nergy Acceptance** GitHub environment to be approved |
+| **tovedem-production-deploy** | Manual only: requires `workflow_dispatch` with `deploy=true` and `production=true`, plus the **Tovedem Production** environment approval |
 
-PocketBase hooks (`pb_hooks/`) are deployed separately by `replace_pbhooks.yml` / `replace_pbhooks_production.yml` whenever hooks change on `main`.
+The reusable `.github/workflows/playwright-check.yml` workflow starts the local
+Angular frontend and uses only `https://pocketbase.nergy.space` (Test). The
+production hooks workflow (`replace_pbhooks_production.yml`) calls the same
+check before replacing production hooks, but it is manual-only and requires
+`production=true`; it never runs automatically on pushes or `workflow_run`.
+
+Acceptance hooks (`pb_hooks/`) are deployed by `replace_pbhooks.yml` when hooks
+change on `main`. Production hooks require a separate manual dispatch of
+`replace_pbhooks_production.yml` with `production=true`.
 
 ### Required GitHub secrets
 
-Each deployment environment needs its own set of secrets:
+Deployment environments need their own SSH/Docker secrets. The Playwright gate
+additionally uses these repository-level Test secrets:
 
 | Secret | Description |
 |---|---|
@@ -169,6 +182,7 @@ Each deployment environment needs its own set of secrets:
 | `SSH_KEY` / `SSH_KEY_2` | Private SSH key for that user |
 | `DOCKERHUB_USERNAME` | Docker Hub username |
 | `DOCKERHUB_TOKEN` | Docker Hub access token |
+| `TEST_PB_EMAIL` / `TEST_PB_PASSWORD` | Test PocketBase superuser credentials for the Playwright checks; never use production credentials |
 
 ### Server-side setup
 

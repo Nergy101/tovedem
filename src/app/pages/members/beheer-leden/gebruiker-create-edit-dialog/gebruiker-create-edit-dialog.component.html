@@ -112,16 +112,15 @@
             }
           </mat-select>
         </mat-form-field>
-        <!-- <mat-form-field class="col-md-6 col-12">
-                    <mat-label>Speler</mat-label>
-                    <mat-select [(value)]="gebruiker.speler">
-                        <mat-option>Geen</mat-option>
-                        @for (speler of spelers(); track $index) {
-                        <mat-option [value]="speler.id">{{speler.naam}}
-                        </mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field> -->
+        <mat-form-field class="col-md-6 col-12">
+          <mat-label>Speler</mat-label>
+          <mat-select [formField]="gebruikerForm.speler">
+            <mat-option [value]="null">Geen</mat-option>
+            @for (speler of spelers(); track speler.id) {
+            <mat-option [value]="speler.id">{{ speler.naam }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
       </div>
 
       <div class="row">
