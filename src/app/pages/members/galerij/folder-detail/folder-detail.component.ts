@@ -14,6 +14,7 @@ import { ConfirmatieDialogComponent } from '../../../../shared/components/confir
 import { AuthService } from '../../../../shared/services/auth.service';
 import { ErrorService } from '../../../../shared/services/error.service';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';
+import { downloadFile } from '../../../../shared/utils/download.util';
 import { FolderPhotoPreviewDialogComponent } from './folder-photo-preview-dialog/folder-photo-preview-dialog.component';
 import { FolderPhotoUploadDialogComponent } from './folder-photo-upload-dialog/folder-photo-upload-dialog.component';
 import { SkeletonGroupComponent } from '../../../../shared/components/skeleton/skeleton-group.component';
@@ -147,7 +148,7 @@ export class FolderDetailComponent implements OnInit {
       const folder = (await this.client.directClient
         .collection('voorstellingen_folders')
         .getOne(folderId, {
-          expand: 'voorstelling',
+          expand: 'voorstelling,voorstelling.groep',
         })) as unknown as VoorstellingFolder;
       this.folder.set(folder);
       this.visibleCount.set(this.pageSize);
@@ -187,48 +188,36 @@ export class FolderDetailComponent implements OnInit {
     (event.target as HTMLImageElement).parentElement?.classList.add('loaded');
   }
 
-  downloadPhoto(filename: string): void {
-    let url = this.getPhotoUrl(filename);
-    if (url === 'assets/Place-Holder-Image.jpg') return;
-
-    // Force download via PocketBase parameter
-    url += url.includes('?') ? '&download=1' : '?download=1';
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.click();
+  async downloadPhoto(filename: string): Promise<void> {
+    try {
+      await downloadFile(this.getPhotoUrl(filename), filename);
+    } catch (error) {
+      console.error('Error downloading photo:', error);
+      this.toastr.error('Download mislukt. Probeer het opnieuw.');
+    }
   }
 
-  async openPhoto(filename: string): Promise<void> {
+  openPhoto(filename: string): void {
     const folder = this.folder();
     if (!folder) return;
 
     const currentIndex = this.fotos().indexOf(filename);
     this.prefetchPhoto(this.fotos()[currentIndex + 1]);
     this.prefetchPhoto(this.fotos()[currentIndex - 1]);
-    const dialogRef = this.dialog.open(FolderPhotoPreviewDialogComponent, {
+    this.dialog.open(FolderPhotoPreviewDialogComponent, {
       data: {
         folder,
         filename,
         fileToken: this.fileToken(),
+        currentIndex,
+        fotos: this.fotos(),
       },
+      width: '100vw',
+      height: '100vh',
       maxWidth: '100vw',
       maxHeight: '100vh',
       panelClass: 'fullscreen-dialog',
     });
-
-    const result = await lastValueFrom(dialogRef.afterClosed());
-
-    if (!result) return;
-
-    if (result.action === 'next' && currentIndex < this.fotos().length - 1) {
-      this.openPhoto(this.fotos()[currentIndex + 1]);
-    } else if (result.action === 'previous' && currentIndex > 0) {
-      this.openPhoto(this.fotos()[currentIndex - 1]);
-    }
   }
 
   async openUploadDialog(): Promise<void> {

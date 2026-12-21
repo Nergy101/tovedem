@@ -14,7 +14,12 @@
         @if (folder()) {
           <p class="display-4 mb-0">{{ folder()!.naam }}</p>
           @if (folder()!.jaar) {
-            <span class="year-badge">{{ folder()!.jaar }}</span>
+            <span class="year-badge">
+              {{ folder()!.jaar }}
+              @if (folder()!.expand?.voorstelling?.expand?.groep?.naam) {
+                - {{ folder()!.expand?.voorstelling?.expand?.groep?.naam }}
+              }
+            </span>
           }
         }
       </div>
