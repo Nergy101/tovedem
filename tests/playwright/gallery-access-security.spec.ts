@@ -978,7 +978,11 @@ test.describe('gallery access security (Test only)', () => {
       hasText: member.record.username,
     });
     await expect(row).toBeVisible();
-    await row.click();
+    const galleryAccessButton = row.getByRole('button', {
+      name: 'Galerij toegang',
+    });
+    await expect(galleryAccessButton).toBeVisible();
+    await galleryAccessButton.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Galerij toegang')).toBeVisible();

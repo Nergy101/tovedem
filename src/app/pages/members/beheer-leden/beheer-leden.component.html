@@ -154,10 +154,17 @@
                 {{ gebruiker.expand?.speler?.naam || 'Geen' }}
               </td>
               <td>
-                <span class="galerij-toegang">
+                <button
+                  type="button"
+                  mat-button
+                  class="galerij-toegang"
+                  (click)="$event.stopPropagation(); openGalerijToegangDialog(gebruiker)"
+                  aria-label="Galerij toegang"
+                >
                   <mat-icon>photo_library</mat-icon>
-                  {{ gebruiker.galerij_voorstellingen?.length ?? 0 }}
-                </span>
+                  Galerij toegang
+                  <span>({{ gebruiker.galerij_voorstellingen?.length ?? 0 }})</span>
+                </button>
               </td>
 
               @if (!!authService.isGlobalAdmin) {
