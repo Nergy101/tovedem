@@ -1,9 +1,3 @@
-:host ::ng-deep .folder-detail-view {
-  @media (max-width: 767px) {
-    padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
-  }
-}
-
 .download-progress-label {
   font-size: 0.875rem;
   margin-bottom: 4px;
