@@ -105,27 +105,18 @@
           </div>
         } @else {
           <div class="grid">
-            @for (photo of fotos(); track photo; let i = $index) {
+            @for (photo of visibleFotos(); track photo; let i = $index) {
               <mat-card appearance="outlined" class="photo-card">
                 <div class="photo-card-image-wrap">
                   <span class="photo-number" aria-hidden="true">{{
                     i + 1
                   }}</span>
-                  @if (!loadedPhotos().has(photo)) {
-                    <div class="photo-card-spinner" aria-hidden="true">
-                      <mat-spinner diameter="32"></mat-spinner>
-                    </div>
-                  }
             <img
               mat-card-image
-              appCancelViewportImage
               loading="lazy"
               decoding="async"
-              [imageUrl]="getPhotoUrl(photo, '0x300')"
-              [imageId]="photo"
+              [src]="getPhotoUrl(photo, '0x300')"
               alt=""
-              (load)="markPhotoLoaded(photo)"
-              (unloaded)="markPhotoUnloaded($event)"
             />
                 </div>
                 <mat-card-actions>
@@ -156,6 +147,14 @@
               </mat-card>
             }
           </div>
+          @if (hasMoreFotos()) {
+            <div class="load-more">
+              <button mat-stroked-button color="primary" (click)="loadMoreFotos()">
+                <mat-icon>expand_more</mat-icon>
+                Meer foto's laden ({{ fotos().length - visibleCount() }} over)
+              </button>
+            </div>
+          }
         }
       }
     </mat-card>

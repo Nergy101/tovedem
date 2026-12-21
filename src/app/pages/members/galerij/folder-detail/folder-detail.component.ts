@@ -14,7 +14,6 @@ import { ConfirmatieDialogComponent } from '../../../../shared/components/confir
 import { AuthService } from '../../../../shared/services/auth.service';
 import { ErrorService } from '../../../../shared/services/error.service';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';
-import { CancelViewportImageDirective } from '../../../../shared/directives/cancel-viewport-image.directive';
 import { FolderPhotoPreviewDialogComponent } from './folder-photo-preview-dialog/folder-photo-preview-dialog.component';
 import { FolderPhotoUploadDialogComponent } from './folder-photo-upload-dialog/folder-photo-upload-dialog.component';
 import { SkeletonGroupComponent } from '../../../../shared/components/skeleton/skeleton-group.component';
@@ -28,7 +27,6 @@ import { SkeletonGroupComponent } from '../../../../shared/components/skeleton/s
     MatProgressBarModule,
     MatProgressSpinnerModule,
     RouterModule,
-    CancelViewportImageDirective,
     SkeletonGroupComponent,
   ],
   templateUrl: './folder-detail.component.html',
@@ -52,8 +50,9 @@ export class FolderDetailComponent implements OnInit {
     total: number;
     phase: 'downloading' | 'zipping';
   } | null>(null);
-  /** Filenames van foto's die al geladen zijn (voor spinner in kaart). */
-  loadedPhotos = signal<Set<string>>(new Set());
+  /** Aantal foto's dat per stap in het raster wordt gerenderd. */
+  readonly pageSize = 50;
+  visibleCount = signal(this.pageSize);
 
   fotos = computed(() => {
     const folder = this.folder();
@@ -69,6 +68,13 @@ export class FolderDetailComponent implements OnInit {
       ...(folder.fotos_5 ?? []),
     ];
   });
+
+  visibleFotos = computed(() => this.fotos().slice(0, this.visibleCount()));
+  hasMoreFotos = computed(() => this.visibleCount() < this.fotos().length);
+
+  loadMoreFotos(): void {
+    this.visibleCount.update((count) => count + this.pageSize);
+  }
 
   canUpload = computed(() => {
     return (
@@ -107,7 +113,7 @@ export class FolderDetailComponent implements OnInit {
           expand: 'voorstelling',
         })) as unknown as VoorstellingFolder;
       this.folder.set(folder);
-      this.loadedPhotos.set(new Set());
+      this.visibleCount.set(this.pageSize);
     } catch (error) {
       console.error('Error loading folder:', error);
       this.toastr.error('Fout bij het laden van de folder');
@@ -115,18 +121,6 @@ export class FolderDetailComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
-  }
-
-  markPhotoLoaded(filename: string): void {
-    this.loadedPhotos.update((set) => new Set([...set, filename]));
-  }
-
-  markPhotoUnloaded(filename: string): void {
-    this.loadedPhotos.update((set) => {
-      const next = new Set(set);
-      next.delete(filename);
-      return next;
-    });
   }
 
   getPhotoUrl(filename: string, thumb?: string): string {
@@ -140,6 +134,15 @@ export class FolderDetailComponent implements OnInit {
     }
 
     return this.client.directClient.files.getURL(folder, filename, options);
+  }
+
+  /** Prefetch de volgende/vorige foto, zodat pijltjes-navigatie direct geladen is. */
+  private prefetchPhoto(filename: string | undefined): void {
+    if (!filename) return;
+    const url = this.getPhotoUrl(filename);
+    if (url === 'assets/Place-Holder-Image.jpg') return;
+    const img = new Image();
+    img.src = url;
   }
 
   downloadPhoto(filename: string): void {
@@ -162,6 +165,8 @@ export class FolderDetailComponent implements OnInit {
     if (!folder) return;
 
     const currentIndex = this.fotos().indexOf(filename);
+    this.prefetchPhoto(this.fotos()[currentIndex + 1]);
+    this.prefetchPhoto(this.fotos()[currentIndex - 1]);
     const dialogRef = this.dialog.open(FolderPhotoPreviewDialogComponent, {
       data: {
         folder,
@@ -203,7 +208,7 @@ export class FolderDetailComponent implements OnInit {
           .collection('voorstellingen_folders')
           .getOne(folder.id)) as unknown as VoorstellingFolder;
         this.folder.set(updatedFolder);
-        this.loadedPhotos.set(new Set());
+        this.visibleCount.set(this.pageSize);
         this.toastr.success("Foto's succesvol toegevoegd", 'Gelukt!');
       } catch (error) {
         const errorMessage = this.errorService.getErrorMessage(
@@ -251,7 +256,7 @@ export class FolderDetailComponent implements OnInit {
         .collection('voorstellingen_folders')
         .getOne(folder.id)) as unknown as VoorstellingFolder;
       this.folder.set(updatedFolder);
-      this.loadedPhotos.set(new Set());
+      this.visibleCount.set(this.pageSize);
 
       this.toastr.success('Foto succesvol verwijderd', 'Gelukt!');
     } catch (error) {

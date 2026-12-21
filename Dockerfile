@@ -1,5 +1,7 @@
 ### STAGE 1: Build ###
-FROM node:26-alpine AS build
+# Full Debian image: includes autotools/make/g++ needed by native dependencies
+# (guetzli, gifsicle via @funboxteam/optimizt) which fail to install on Alpine.
+FROM node:26 AS build
 WORKDIR /usr/src/app
 
 # Only copy package files first to leverage Docker cache

@@ -31,6 +31,9 @@ export class PocketbaseService {
   // Maximum cache size to prevent unbounded growth
   private readonly maxCacheSize = 100;
 
+  /** Cached file token (valid until JWT exp) so file URLs stay stable across navigation. */
+  private fileTokenCache: { token: string; expiresAt: number } | null = null;
+
   // Debug mode - set to true to see cache hits/misses in console
   // Set to true to always enable, or use environment.production to auto-enable in dev
   debugMode = true; // Always enabled for now - set to false to disable
@@ -38,6 +41,11 @@ export class PocketbaseService {
   constructor() {
     this.client = new PocketBase(this.environment.pocketbase.baseUrl);
     this.directClient = this.client; // Alias for clearer naming when bypassing cache
+
+    // Invalidate the cached file token on login/logout/token refresh
+    this.client.authStore.onChange(() => {
+      this.fileTokenCache = null;
+    });
 
     // Enable debug mode automatically in development (if debugMode wasn't explicitly set)
     // Uncomment the line below to auto-enable based on environment:
@@ -151,7 +159,28 @@ export class PocketbaseService {
   }
 
   async getFileToken(): Promise<string> {
-    return await this.client.files.getToken();
+    const now = Date.now();
+    if (this.fileTokenCache && this.fileTokenCache.expiresAt > now + 60_000) {
+      return this.fileTokenCache.token;
+    }
+
+    const token = await this.client.files.getToken();
+    const expiresAt = this.decodeJwtExpiry(token);
+    if (expiresAt !== null) {
+      this.fileTokenCache = { token, expiresAt };
+    }
+    return token;
+  }
+
+  private decodeJwtExpiry(token: string): number | null {
+    try {
+      let base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) base64 += '=';
+      const payload = JSON.parse(atob(base64));
+      return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+    } catch {
+      return null;
+    }
   }
 
   /**
