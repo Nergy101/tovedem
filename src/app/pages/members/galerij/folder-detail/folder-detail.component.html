@@ -99,6 +99,9 @@
           <div class="col">
             <p class="download-progress-label">
               Thumbnails genereren: {{ progress.current }} / {{ progress.total }}
+              @if (thumbEta(); as eta) {
+                · {{ eta }}
+              }
             </p>
             <mat-progress-bar
               mode="determinate"
