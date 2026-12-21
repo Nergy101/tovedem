@@ -116,6 +116,7 @@
               loading="lazy"
               decoding="async"
               [src]="getPhotoUrl(photo, '0x300')"
+              (load)="onImageLoad($event)"
               alt=""
             />
                 </div>

@@ -145,6 +145,11 @@ export class FolderDetailComponent implements OnInit {
     img.src = url;
   }
 
+  /** Stop de shimmer-placeholder zodra de foto geladen is (direct DOM, geen signal-churn). */
+  onImageLoad(event: Event): void {
+    (event.target as HTMLImageElement).parentElement?.classList.add('loaded');
+  }
+
   downloadPhoto(filename: string): void {
     let url = this.getPhotoUrl(filename);
     if (url === 'assets/Place-Holder-Image.jpg') return;

@@ -31,7 +31,7 @@
 .grid {
   padding: 1em;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   align-items: end;
   gap: 1rem;
 
@@ -52,6 +52,12 @@
   display: flex;
   justify-content: center;
   padding: 1rem;
+}
+
+@keyframes card-shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
 .center {
@@ -86,10 +92,23 @@
   .photo-card-image-wrap {
     position: relative;
     width: 100%;
-    min-height: 80px;
-    // placeholder-achtergrond tot de foto geladen is
-    background: rgba(128, 128, 128, 0.12);
+    // reserveer de uiteindelijke hoogte zodat kaarten niet "poppen" bij laden
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
     border-radius: 4px;
+    background: rgba(128, 128, 128, 0.12);
+
+    &:not(.loaded) {
+      // shimmer-placeholder tijdens het laden
+      background: linear-gradient(
+        100deg,
+        rgba(128, 128, 128, 0.08) 40%,
+        rgba(128, 128, 128, 0.2) 50%,
+        rgba(128, 128, 128, 0.08) 60%
+      );
+      background-size: 200% 100%;
+      animation: card-shimmer 1.4s linear infinite;
+    }
   }
 
   .photo-number {
@@ -111,7 +130,8 @@
   .photo-card-image-wrap img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
   }
 
   mat-card-actions {
