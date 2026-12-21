@@ -48,6 +48,12 @@
   flex-direction: column;
 }
 
+.load-more {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
 .center {
   display: flex;
   justify-content: center;
@@ -80,7 +86,10 @@
   .photo-card-image-wrap {
     position: relative;
     width: 100%;
-    min-height: 80px; // ruimte voor de spinner vóór het laden
+    min-height: 80px;
+    // placeholder-achtergrond tot de foto geladen is
+    background: rgba(128, 128, 128, 0.12);
+    border-radius: 4px;
   }
 
   .photo-number {
@@ -97,14 +106,6 @@
     color: #fff;
     background: rgba(0, 0, 0, 0.6);
     border-radius: 4px;
-  }
-
-  .photo-card-spinner {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
   }
 
   .photo-card-image-wrap img {
