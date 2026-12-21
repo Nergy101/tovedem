@@ -200,6 +200,11 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
           .collection('voorstellingen_folders')
           .update(this.data.folder.id, formData);
 
+        if (index < total - 1) {
+          // Korte pauze tussen uploads om rate limiting te voorkomen
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+
         const uploaded = index + 1;
         this.uploadedCount.set(uploaded);
         const progress = Math.round((uploaded / total) * 100);
