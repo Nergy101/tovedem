@@ -124,6 +124,25 @@
                 />
               </td>
               <td>
+                @if (authService.isGlobalAdmin) {
+                <mat-form-field
+                  appearance="outline"
+                  class="rollen-select"
+                  subscriptSizing="dynamic"
+                  (click)="$event.stopPropagation()"
+                >
+                  <mat-select
+                    multiple
+                    [value]="gebruiker.rollen ?? []"
+                    (selectionChange)="updateRollen(gebruiker, $event)"
+                    aria-label="Rollen van {{ gebruiker.username }}"
+                  >
+                    @for (rol of rollen(); track rol.id) {
+                    <mat-option [value]="rol.id">{{ rol.rol }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                } @else {
                 @if (gebruiker.expand?.rollen?.length === 1) {
                 <p style="margin: 1em">
                   {{ gebruiker.expand.rollen[0].rol }}
@@ -146,6 +165,7 @@
                 } @else {
                 <span> Geen Rollen </span>
                 }
+                }
               </td>
               <td>
                 {{ gebruiker.expand?.groep?.naam }}
@@ -162,8 +182,7 @@
                   aria-label="Galerij toegang"
                 >
                   <mat-icon>photo_library</mat-icon>
-                  Galerij toegang
-                  <span>({{ gebruiker.galerij_voorstellingen?.length ?? 0 }})</span>
+                  <span>{{ gebruiker.galerij_voorstellingen?.length ?? 0 }}</span>
                 </button>
               </td>
 

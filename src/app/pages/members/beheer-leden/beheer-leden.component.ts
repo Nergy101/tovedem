@@ -18,10 +18,12 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { Title } from '@angular/platform-browser';
 import { ToastrService } from '../../../shared/services/toastr.service';
 import { debounceTime, lastValueFrom, tap } from 'rxjs';
 import { Gebruiker } from '../../../models/domain/gebruiker.model';
+import { Rol } from '../../../models/domain/rol.model';
 import { AuthService } from '../../../shared/services/auth.service';
 import { PocketbaseService } from '../../../shared/services/pocketbase.service';
 import { GebruikerCreateEditDialogComponent } from './gebruiker-create-edit-dialog/gebruiker-create-edit-dialog.component';
@@ -38,6 +40,7 @@ import { SkeletonGroupComponent } from '../../../shared/components/skeleton/skel
     MatButtonModule,
     FormsModule,
     MatFormFieldModule,
+    MatSelectModule,
     MatInputModule,
     MatMenuModule,
     MatPaginatorModule,
@@ -53,6 +56,7 @@ export class BeheerLedenComponent implements OnInit {
   loading = signal(false);
 
   gebruikers: WritableSignal<Gebruiker[] | null> = signal(null);
+  rollen = signal<Rol[]>([]);
 
   client = inject(PocketbaseService);
   authService = inject(AuthService);
@@ -125,11 +129,16 @@ export class BeheerLedenComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    this.gebruikers.set(
-      await this.client.directClient.collection('users').getFullList({
+    const [gebruikers, rollen] = await Promise.all([
+      this.client.directClient.collection('users').getFullList({
         expand: 'rollen,groep,speler',
-      })
-    );
+      }),
+      this.authService.isGlobalAdmin
+        ? this.client.directClient.collection('rollen').getFullList<Rol>()
+        : Promise.resolve([]),
+    ]);
+    this.gebruikers.set(gebruikers as unknown as Gebruiker[]);
+    this.rollen.set(rollen);
   }
 
 
@@ -168,6 +177,39 @@ export class BeheerLedenComponent implements OnInit {
     if (edited) {
       this.toastr.success(`Gebruiker ${edited.username} aangepast.`);
       await this.ngOnInit();
+    }
+  }
+
+  async updateRollen(gebruiker: Gebruiker, event: MatSelectChange): Promise<void> {
+    if (!this.authService.isGlobalAdmin) return;
+
+    const previousRollen = [...(gebruiker.rollen ?? [])];
+    const nieuweRollen = (event.value ?? []) as string[];
+
+    try {
+      await this.client.directClient.collection('users').update(gebruiker.id, {
+        rollen: nieuweRollen,
+      });
+
+      const geselecteerdeRollen = this.rollen().filter((rol) =>
+        nieuweRollen.includes(rol.id),
+      );
+      this.gebruikers.update((lijst) =>
+        lijst!.map((g) =>
+          g.id === gebruiker.id
+            ? {
+                ...g,
+                rollen: nieuweRollen,
+                expand: { ...g.expand, rollen: geselecteerdeRollen },
+              }
+            : g,
+        ),
+      );
+      this.toastr.success('Rollen bijgewerkt.');
+    } catch (error) {
+      event.source.value = previousRollen;
+      console.error('Error updating roles:', error);
+      this.toastr.error('Fout bij het bijwerken van de rollen');
     }
   }
 

@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Deploy to Test/acceptance"
+        description: "Deploy to Test/acceptance (and optionally production)"
         required: true
         type: boolean
         default: false
       production:
-        description: "Deploy to production (manual confirmation only)"
+        description: "Deploy to production after acceptance (environment approval required)"
         required: true
         type: boolean
         default: false
@@ -85,7 +85,7 @@ jobs:
 
   # Stage: deploy
   nergy-acceptance-deploy:
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.production == false) }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy) }}
     needs: build-and-push-docker-image
     runs-on: ubuntu-latest
     environment: Nergy Acceptance
@@ -118,8 +118,8 @@ jobs:
 
   # Stage: deploy (VM 2)
   tovedem-production-deploy:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.production }}
-    needs: build-and-push-docker-image
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.production) }}
+    needs: [build-and-push-docker-image, nergy-acceptance-deploy]
     runs-on: ubuntu-latest
     environment: Tovedem Production
     steps:
