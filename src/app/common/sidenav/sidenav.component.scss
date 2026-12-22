@@ -67,6 +67,13 @@ a {
   color: var(--mat-sys-on-background);
 }
 
+.github-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
 .links {
   display: flex;
   width: 100%;
