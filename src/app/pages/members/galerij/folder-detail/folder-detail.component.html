@@ -56,11 +56,11 @@
           <div class="col-auto">
             <button type="button" mat-fab extended color="primary" (click)="openUploadDialog()">
               <mat-icon>add_circle</mat-icon>
-              Foto's toevoegen
+              Media toevoegen
             </button>
           </div>
         }
-        @if (fotos().length > 0) {
+        @if (fotoCount() > 0) {
           <div class="col-auto">
             <button type="button" mat-fab extended color="primary" (click)="downloadAllAsZip()" [disabled]="downloadingZip()">
               @if (downloadingZip()) {
@@ -68,11 +68,11 @@
               } @else {
                 <mat-icon>download</mat-icon>
               }
-              Download alles
+              Download foto's
             </button>
           </div>
         }
-        @if (canManageThumbs() && fotos().length > 0) {
+        @if (canManageThumbs() && fotoCount() > 0) {
           <div class="col-auto">
             <button type="button" mat-fab extended color="primary" (click)="generateThumbs()" [disabled]="generatingThumbs()">
               @if (generatingThumbs()) {
@@ -86,8 +86,8 @@
         }
         <div class="col-auto">
           <span class="text-muted">
-            Totaal: {{ fotos().length }} foto{{
-              fotos().length === 1 ? "" : "'s"
+            Totaal: {{ fotos().length }} bestand{{
+              fotos().length === 1 ? "" : "en"
             }}
           </span>
         </div>
@@ -136,7 +136,7 @@
         @if (fotos().length === 0) {
           <div class="center empty-state">
             <mat-icon class="empty-icon">photo_library</mat-icon>
-            <p>Nog geen foto's in deze folder</p>
+            <p>Nog geen foto's of video's in deze folder</p>
             @if (canUpload()) {
               <button type="button"
                 mat-stroked-button
@@ -144,7 +144,7 @@
                 (click)="openUploadDialog()"
               >
                 <mat-icon>add_photo_alternate</mat-icon>
-                Eerste foto's toevoegen
+                Eerste media toevoegen
               </button>
             }
           </div>
@@ -156,27 +156,42 @@
                   <span class="photo-number" aria-hidden="true">{{
                     i + 1
                   }}</span>
-            <img
-              mat-card-image
-              loading="lazy"
-              decoding="async"
-              [src]="getPhotoUrl(photo, '0x300')"
-              (load)="onImageLoad($event)"
-              alt=""
-            />
+            @if (isVideo(photo)) {
+              <video
+                class="media-preview"
+                [src]="getPhotoUrl(photo)"
+                muted
+                playsinline
+                preload="metadata"
+                (loadedmetadata)="onMediaLoad($event)"
+                (error)="onMediaLoad($event)"
+                aria-label="Video"
+              ></video>
+              <mat-icon class="video-icon" aria-hidden="true">play_circle</mat-icon>
+            } @else {
+              <img
+                mat-card-image
+                loading="lazy"
+                decoding="async"
+                [src]="getPhotoUrl(photo, '0x300')"
+                (load)="onMediaLoad($event)"
+                (error)="onMediaLoad($event)"
+                alt=""
+              />
+            }
                 </div>
                 <mat-card-actions>
                   <button type="button"
                     mat-icon-button
                     (click)="openPhoto(photo)"
-                    aria-label="Bekijk foto in volledig scherm"
+                    aria-label="Bekijk media in volledig scherm"
                   >
                     <mat-icon aria-hidden="true">open_in_full</mat-icon>
                   </button>
                   <button type="button"
                     mat-icon-button
                     (click)="downloadPhoto(photo)"
-                    aria-label="Foto downloaden"
+                    aria-label="Bestand downloaden"
                   >
                     <mat-icon aria-hidden="true">download</mat-icon>
                   </button>
@@ -184,7 +199,7 @@
                     <button type="button"
                       mat-icon-button
                       (click)="deletePhoto(photo)"
-                      aria-label="Verwijder foto"
+                      aria-label="Bestand verwijderen"
                     >
                       <mat-icon aria-hidden="true">delete</mat-icon>
                     </button>
@@ -197,7 +212,7 @@
             <div class="load-more">
               <button mat-stroked-button color="primary" (click)="loadMoreFotos()">
                 <mat-icon>expand_more</mat-icon>
-                Meer foto's laden ({{ fotos().length - visibleCount() }} over)
+                Meer media laden ({{ fotos().length - visibleCount() }} over)
               </button>
             </div>
           }

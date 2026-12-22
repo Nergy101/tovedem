@@ -17,6 +17,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { Groep } from '../../../models/domain/groep.model';
 import {
   filterGalerijFolders,
+  getFolderImages,
   getGalerijTabGroupIds,
   GalerijTab,
 } from './galerij.utils';
@@ -68,7 +69,7 @@ export class GalerijComponent implements OnInit {
   coversReady = computed(() => {
     const loaded = this.loadedCovers();
     return this.filteredFolders()
-      .filter((folder) => folder.fotos?.length)
+      .filter((folder) => getFolderImages(folder).length > 0)
       .every((folder) => loaded.has(folder.id));
   });
 

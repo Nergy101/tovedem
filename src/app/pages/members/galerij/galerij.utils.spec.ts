@@ -2,7 +2,13 @@ import { Groep } from '../../../models/domain/groep.model';
 import { VoorstellingFolder } from '../../../models/domain/voorstelling-folder.model';
 import {
   filterGalerijFolders,
+  getFolderFilenames,
+  getFolderImages,
   getGalerijTabGroupIds,
+  getGalleryUploadFilename,
+  isMp4File,
+  isMp4Filename,
+  isSupportedGalleryUpload,
 } from './galerij.utils';
 
 function makeGroep(id: string, naam: string): Groep {
@@ -80,5 +86,57 @@ describe('galerij.utils', () => {
     expect(
       filterGalerijFolders(folders, 'alle', getGalerijTabGroupIds(groepen)),
     ).toBe(folders);
+  });
+
+  it('flattens every media column and separates MP4s from images', () => {
+    const folder = makeFolder('mixed', 't1');
+    folder.fotos = ['one.jpg', 'movie.mp4'];
+    folder.fotos_2 = ['two.JPG'];
+    folder.fotos_3 = ['clip.MP4'];
+    folder.fotos_4 = ['three.png'];
+    folder.fotos_5 = ['last.webp'];
+
+    expect(getFolderFilenames(folder)).toEqual([
+      'one.jpg',
+      'movie.mp4',
+      'two.JPG',
+      'clip.MP4',
+      'three.png',
+      'last.webp',
+    ]);
+    expect(getFolderImages(folder)).toEqual([
+      'one.jpg',
+      'two.JPG',
+      'three.png',
+      'last.webp',
+    ]);
+    expect(isMp4Filename('clip.MP4')).toBe(true);
+    expect(isMp4Filename('clip.mp4.backup')).toBe(false);
+    expect(getFolderFilenames(null)).toEqual([]);
+  });
+
+  it('accepts images and MP4 uploads but rejects other videos and files', () => {
+    expect(
+      isMp4File({ name: 'movie.bin', type: 'video/mp4; codecs=avc1' })
+    ).toBe(true);
+    expect(isMp4File({ name: 'movie.MP4', type: '' })).toBe(true);
+    expect(
+      getGalleryUploadFilename({ name: 'movie', type: 'video/mp4' })
+    ).toBe('movie.mp4');
+    expect(
+      getGalleryUploadFilename({ name: 'photo.jpg', type: 'image/jpeg' })
+    ).toBe('photo.jpg');
+    expect(
+      isSupportedGalleryUpload({ name: 'photo.jpg', type: '' })
+    ).toBe(true);
+    expect(
+      isSupportedGalleryUpload({ name: 'photo.png', type: 'image/png' })
+    ).toBe(true);
+    expect(
+      isSupportedGalleryUpload({ name: 'movie.webm', type: 'video/webm' })
+    ).toBe(false);
+    expect(
+      isSupportedGalleryUpload({ name: 'notes.txt', type: 'text/plain' })
+    ).toBe(false);
   });
 });

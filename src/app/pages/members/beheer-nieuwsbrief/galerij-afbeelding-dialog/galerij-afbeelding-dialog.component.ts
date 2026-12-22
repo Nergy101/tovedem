@@ -5,13 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { VoorstellingFolder } from '../../../../models/domain/voorstelling-folder.model';
 import { PocketbaseService } from '../../../../shared/services/pocketbase.service';
+import { getFolderImages } from '../../galerij/galerij.utils';
 
 export interface GekozenGalerijAfbeelding {
   folder: VoorstellingFolder;
   bestand: string;
 }
-
-const FOTO_VELDEN = ['fotos', 'fotos_2', 'fotos_3', 'fotos_4', 'fotos_5'] as const;
 
 /** Kies een foto uit de galerij: eerst een album, dan een foto. */
 @Component({
@@ -32,11 +31,7 @@ export class GalerijAfbeeldingDialogComponent implements OnInit {
   gekozenFolder = signal<VoorstellingFolder | null>(null);
   private fileToken = signal<string | null>(null);
 
-  fotos = computed(() => {
-    const folder = this.gekozenFolder();
-    if (!folder) return [];
-    return FOTO_VELDEN.flatMap((veld) => folder[veld] ?? []);
-  });
+  fotos = computed(() => getFolderImages(this.gekozenFolder()));
 
   async ngOnInit(): Promise<void> {
     try {
@@ -54,11 +49,11 @@ export class GalerijAfbeeldingDialogComponent implements OnInit {
   }
 
   aantalFotos(folder: VoorstellingFolder): number {
-    return FOTO_VELDEN.reduce((totaal, veld) => totaal + (folder[veld]?.length ?? 0), 0);
+    return getFolderImages(folder).length;
   }
 
   omslag(folder: VoorstellingFolder): string {
-    const eerste = FOTO_VELDEN.map((veld) => folder[veld]?.[0]).find(Boolean);
+    const eerste = getFolderImages(folder)[0];
     return eerste ? this.fotoUrl(folder, eerste) : 'assets/Place-Holder-Image.jpg';
   }
 

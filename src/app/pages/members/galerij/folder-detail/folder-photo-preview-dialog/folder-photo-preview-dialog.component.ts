@@ -1,4 +1,13 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -11,6 +20,7 @@ import { VoorstellingFolder } from '../../../../../models/domain/voorstelling-fo
 import { PocketbaseService } from '../../../../../shared/services/pocketbase.service';
 import { ToastrService } from '../../../../../shared/services/toastr.service';
 import { downloadFile } from '../../../../../shared/utils/download.util';
+import { isMp4Filename } from '../../galerij.utils';
 
 export interface FolderPhotoPreviewData {
   folder: VoorstellingFolder;
@@ -31,7 +41,9 @@ export interface FolderPhotoPreviewData {
   templateUrl: './folder-photo-preview-dialog.component.html',
   styleUrl: './folder-photo-preview-dialog.component.scss',
 })
-export class FolderPhotoPreviewDialogComponent {
+export class FolderPhotoPreviewDialogComponent implements OnDestroy {
+  @ViewChild('videoPlayer') videoPlayer?: ElementRef<HTMLVideoElement>;
+
   dialogRef = inject(MatDialogRef<FolderPhotoPreviewDialogComponent>);
   data: FolderPhotoPreviewData = inject(MAT_DIALOG_DATA);
   client = inject(PocketbaseService);
@@ -41,9 +53,21 @@ export class FolderPhotoPreviewDialogComponent {
     this.data.fotos[this.data.currentIndex] ?? this.data.filename,
   );
   loading = signal(true);
+  loadError = signal(false);
+  isVideo = computed(() => isMp4Filename(this.currentFilename()));
 
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
+    // Let the native video controls handle playback keys while a video is open.
+    if (
+      this.isVideo() &&
+      (event.key === 'ArrowLeft' ||
+        event.key === 'ArrowRight' ||
+        event.key === 'Enter')
+    ) {
+      return;
+    }
+
     if (event.key === 'ArrowLeft') {
       this.onLeftArrowDown();
     } else if (event.key === 'ArrowRight') {
@@ -56,12 +80,13 @@ export class FolderPhotoPreviewDialogComponent {
   }
 
   onEnterDown(): void {
-    if (!this.loading()) {
-      void this.downloadImage();
+    if (!this.loading() && !this.loadError()) {
+      void this.downloadMedia();
     }
   }
 
   onEscapeDown(): void {
+    this.pauseVideo();
     this.dialogRef.close();
   }
 
@@ -109,16 +134,18 @@ export class FolderPhotoPreviewDialogComponent {
       return;
     }
 
+    this.pauseVideo();
     this.currentIndex.set(index);
     this.currentFilename.set(this.data.fotos[index]);
     this.loading.set(true);
+    this.loadError.set(false);
     this.prefetchPhoto(index + 1);
     this.prefetchPhoto(index - 1);
   }
 
   private prefetchPhoto(index: number): void {
     const filename = this.data.fotos[index];
-    if (!filename) return;
+    if (!filename || isMp4Filename(filename)) return;
 
     const url = this.getFileUrlFor(filename);
     if (url === 'assets/Place-Holder-Image.jpg') return;
@@ -127,16 +154,30 @@ export class FolderPhotoPreviewDialogComponent {
     image.src = url;
   }
 
-  async downloadImage(): Promise<void> {
+  async downloadMedia(): Promise<void> {
     try {
       await downloadFile(this.getFileUrl(), this.currentFilename());
     } catch (error) {
-      console.error('Error downloading photo:', error);
+      console.error('Error downloading media:', error);
       this.toastr.error('Download mislukt. Probeer het opnieuw.');
     }
   }
 
-  onImageLoaded(): void {
+  onMediaLoaded(): void {
     this.loading.set(false);
+    this.loadError.set(false);
+  }
+
+  onMediaError(): void {
+    this.loading.set(false);
+    this.loadError.set(true);
+  }
+
+  private pauseVideo(): void {
+    this.videoPlayer?.nativeElement.pause();
+  }
+
+  ngOnDestroy(): void {
+    this.pauseVideo();
   }
 }

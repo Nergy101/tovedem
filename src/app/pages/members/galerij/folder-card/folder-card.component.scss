@@ -79,6 +79,21 @@
     color: rgba(128, 128, 128, 0.6);
     font-style: italic;
   }
+
+  &.video-cover {
+    gap: 8px;
+
+    mat-icon {
+      color: rgba(128, 128, 128, 0.7);
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+    }
+
+    span {
+      font-style: normal;
+    }
+  }
 }
 
 .folder-info {

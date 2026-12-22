@@ -5,7 +5,7 @@
       mat-icon-button
       class="viewer-top-button"
       mat-dialog-close
-      aria-label="Sluit foto weergave"
+      aria-label="Sluit mediaweergave"
     >
       <mat-icon aria-hidden="true">close</mat-icon>
     </button>
@@ -13,24 +13,45 @@
       type="button"
       mat-icon-button
       class="viewer-top-button"
-      (click)="downloadImage()"
-      [disabled]="loading()"
-      aria-label="Foto downloaden"
+      (click)="downloadMedia()"
+      [disabled]="loading() || loadError()"
+      aria-label="Bestand downloaden"
     >
       <mat-icon aria-hidden="true">download</mat-icon>
     </button>
   </div>
 
-  <mat-dialog-content class="d-flex justify-content-center align-items-center">
-    <img
-      [src]="getFileUrl()"
-      alt="Foto in volledig scherm"
-      decoding="async"
-      (load)="onImageLoaded()"
-    />
+  <mat-dialog-content
+    class="d-flex justify-content-center align-items-center"
+    [class.video-content]="isVideo()"
+  >
+    @if (isVideo()) {
+      <video
+        #videoPlayer
+        [src]="getFileUrl()"
+        controls
+        playsinline
+        preload="metadata"
+        (loadedmetadata)="onMediaLoaded()"
+        (canplay)="onMediaLoaded()"
+        (error)="onMediaError()"
+        aria-label="Video in volledig scherm"
+      ></video>
+    } @else {
+      <img
+        [src]="getFileUrl()"
+        alt="Foto in volledig scherm"
+        decoding="async"
+        (load)="onMediaLoaded()"
+        (error)="onMediaError()"
+      />
+    }
 
     @if (loading()) {
-    <mat-spinner aria-label="Afbeelding wordt geladen"></mat-spinner>
+      <mat-spinner aria-label="Media wordt geladen"></mat-spinner>
+    }
+    @if (loadError()) {
+      <p class="media-error">De media kon niet worden geladen.</p>
     }
   </mat-dialog-content>
 
@@ -40,7 +61,7 @@
       mat-button
       (click)="onLeftArrowDown()"
       [disabled]="loading() || !hasPrevious"
-      aria-label="Vorige foto"
+      aria-label="Vorig bestand"
       class="action-btn"
     >
       <mat-icon aria-hidden="true">arrow_back</mat-icon>
@@ -51,7 +72,7 @@
       mat-button
       (click)="onRightArrowDown()"
       [disabled]="loading() || !hasNext"
-      aria-label="Volgende foto"
+      aria-label="Volgend bestand"
       class="action-btn"
     >
       <mat-icon aria-hidden="true">arrow_forward</mat-icon>
