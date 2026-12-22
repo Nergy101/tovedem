@@ -183,14 +183,14 @@
                 <mat-card-actions>
                   <button type="button"
                     mat-icon-button
-                    (click)="openPhoto(photo)"
+                    (click)="openPhoto(photo, i)"
                     aria-label="Bekijk media in volledig scherm"
                   >
                     <mat-icon aria-hidden="true">open_in_full</mat-icon>
                   </button>
                   <button type="button"
                     mat-icon-button
-                    (click)="downloadPhoto(photo)"
+                    (click)="downloadPhoto(photo, i)"
                     aria-label="Bestand downloaden"
                   >
                     <mat-icon aria-hidden="true">download</mat-icon>

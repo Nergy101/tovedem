@@ -20,7 +20,7 @@ import { VoorstellingFolder } from '../../../../../models/domain/voorstelling-fo
 import { PocketbaseService } from '../../../../../shared/services/pocketbase.service';
 import { ToastrService } from '../../../../../shared/services/toastr.service';
 import { downloadFile } from '../../../../../shared/utils/download.util';
-import { isMp4Filename } from '../../galerij.utils';
+import { getDownloadFilename, isMp4Filename } from '../../galerij.utils';
 
 export interface FolderPhotoPreviewData {
   folder: VoorstellingFolder;
@@ -156,7 +156,14 @@ export class FolderPhotoPreviewDialogComponent implements OnDestroy {
 
   async downloadMedia(): Promise<void> {
     try {
-      await downloadFile(this.getFileUrl(), this.currentFilename());
+      await downloadFile(
+        this.getFileUrl(),
+        getDownloadFilename(
+          this.data.folder,
+          this.currentFilename(),
+          this.currentIndex() + 1
+        )
+      );
     } catch (error) {
       console.error('Error downloading media:', error);
       this.toastr.error('Download mislukt. Probeer het opnieuw.');

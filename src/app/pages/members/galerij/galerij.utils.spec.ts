@@ -2,6 +2,7 @@ import { Groep } from '../../../models/domain/groep.model';
 import { VoorstellingFolder } from '../../../models/domain/voorstelling-folder.model';
 import {
   filterGalerijFolders,
+  getDownloadFilename,
   getFolderFilenames,
   getFolderImages,
   getGalerijTabGroupIds,
@@ -138,5 +139,33 @@ describe('galerij.utils', () => {
     expect(
       isSupportedGalleryUpload({ name: 'notes.txt', type: 'text/plain' })
     ).toBe(false);
+  });
+
+  it('builds compact download names for photos and videos', () => {
+    const folder = makeFolder('download', 't1');
+    folder.naam = 'Fallback titel';
+    folder.expand = {
+      voorstelling: {
+        titel: 'De Vrek',
+        expand: { groep: makeGroep('t1', 'Tovedem/Cloos') },
+      },
+    } as unknown as VoorstellingFolder['expand'];
+
+    expect(getDownloadFilename(folder, 'photo.jpg', 1)).toBe(
+      '2026Tovedem_CloosDe Vrek1.jpg'
+    );
+    expect(getDownloadFilename(folder, 'movie.mp4', 2)).toBe(
+      '2026Tovedem_CloosDe Vrek2.mp4'
+    );
+  });
+
+  it('uses the album title when performance metadata is unavailable', () => {
+    const folder = makeFolder('download', 't1');
+    folder.naam = 'Fallback titel';
+    folder.expand = undefined;
+
+    expect(getDownloadFilename(folder, 'photo.png', 3)).toBe(
+      '2026Fallback titel3.png'
+    );
   });
 });

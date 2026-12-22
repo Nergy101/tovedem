@@ -21,6 +21,7 @@ import { SkeletonGroupComponent } from '../../../../shared/components/skeleton/s
 import { WieKanDitZienDialogComponent } from '../../beheer-voorstellingen/wie-kan-dit-zien-dialog/wie-kan-dit-zien-dialog.component';
 import {
   GALERIJ_FILE_FIELDS,
+  getDownloadFilename,
   getFolderFilenames,
   getFolderImages,
   isMp4Filename,
@@ -187,20 +188,27 @@ export class FolderDetailComponent implements OnInit {
     (event.target as HTMLElement).parentElement?.classList.add('loaded');
   }
 
-  async downloadPhoto(filename: string): Promise<void> {
+  async downloadPhoto(filename: string, index?: number): Promise<void> {
+    const folder = this.folder();
+    if (!folder) return;
+
+    const galleryIndex = (index ?? this.fotos().indexOf(filename)) + 1;
     try {
-      await downloadFile(this.getPhotoUrl(filename), filename);
+      await downloadFile(
+        this.getPhotoUrl(filename),
+        getDownloadFilename(folder, filename, galleryIndex)
+      );
     } catch (error) {
-      console.error('Error downloading photo:', error);
+      console.error('Error downloading media:', error);
       this.toastr.error('Download mislukt. Probeer het opnieuw.');
     }
   }
 
-  openPhoto(filename: string): void {
+  openPhoto(filename: string, index?: number): void {
     const folder = this.folder();
     if (!folder) return;
 
-    const currentIndex = this.fotos().indexOf(filename);
+    const currentIndex = index ?? this.fotos().indexOf(filename);
     this.prefetchPhoto(this.fotos()[currentIndex + 1]);
     this.prefetchPhoto(this.fotos()[currentIndex - 1]);
     this.dialog.open(FolderPhotoPreviewDialogComponent, {
@@ -236,7 +244,9 @@ export class FolderDetailComponent implements OnInit {
       try {
         const updatedFolder = (await this.client.directClient
           .collection('voorstellingen_folders')
-          .getOne(folder.id)) as unknown as VoorstellingFolder;
+          .getOne(folder.id, {
+            expand: 'voorstelling,voorstelling.groep',
+          })) as unknown as VoorstellingFolder;
         this.folder.set(updatedFolder);
         this.visibleCount.set(this.pageSize);
         this.toastr.success('Bestanden succesvol toegevoegd', 'Gelukt!');
@@ -282,7 +292,9 @@ export class FolderDetailComponent implements OnInit {
       // Reload folder
       const updatedFolder = (await this.client.directClient
         .collection('voorstellingen_folders')
-        .getOne(folder.id)) as unknown as VoorstellingFolder;
+        .getOne(folder.id, {
+          expand: 'voorstelling,voorstelling.groep',
+        })) as unknown as VoorstellingFolder;
       this.folder.set(updatedFolder);
       this.visibleCount.set(this.pageSize);
 
@@ -300,7 +312,9 @@ export class FolderDetailComponent implements OnInit {
 
   async downloadAllAsZip(): Promise<void> {
     const folder = this.folder();
-    const fotos = this.fotoFilenames();
+    const fotos = this.fotos()
+      .map((filename, index) => ({ filename, index }))
+      .filter((item) => !this.isVideo(item.filename));
     if (!folder || fotos.length === 0) {
       this.toastr.info(
         "Er zijn geen foto's om te zippen. Video's kunnen afzonderlijk worden gedownload.",
@@ -316,14 +330,17 @@ export class FolderDetailComponent implements OnInit {
       const zip = new JSZip();
       let completed = 0;
       await Promise.all(
-        fotos.map(async (filename) => {
+        fotos.map(async ({ filename, index }) => {
           const url = this.getPhotoUrl(filename);
           const response = await fetch(url);
           if (!response.ok) {
             throw new Error(`Download mislukt met HTTP ${response.status}`);
           }
           const blob = await response.blob();
-          zip.file(filename, blob);
+          zip.file(
+            getDownloadFilename(folder, filename, index + 1),
+            blob
+          );
           this.downloadProgress.set({
             current: ++completed,
             total,
