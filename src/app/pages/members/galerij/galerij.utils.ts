@@ -112,7 +112,7 @@ function sanitizeDownloadPart(
 ): string {
   return String(value ?? '')
     .replace(/[\\/:*?"<>|]/g, '_')
-    .trim();
+    .replace(/\s+/g, '');
 }
 
 /** Build the compact download name using the 1-based gallery position. */
@@ -128,11 +128,11 @@ export function getDownloadFilename(
   const index = Number.isFinite(galleryIndex)
     ? Math.max(1, Math.trunc(galleryIndex))
     : 1;
-  const base = [folder.jaar, group, title, index]
+  const base = [folder.jaar, group, title]
     .map((part) => sanitizeDownloadPart(part))
     .join('');
 
-  return `${base}${extension ? sanitizeDownloadPart(extension) : ''}`;
+  return `${base}_${sanitizeDownloadPart(index)}${extension ? sanitizeDownloadPart(extension) : ''}`;
 }
 
 export function isMp4File(file: GalerijFileMetadata): boolean {

@@ -152,10 +152,10 @@ describe('galerij.utils', () => {
     } as unknown as VoorstellingFolder['expand'];
 
     expect(getDownloadFilename(folder, 'photo.jpg', 1)).toBe(
-      '2026Tovedem_CloosDe Vrek1.jpg'
+      '2026Tovedem_CloosDeVrek_1.jpg'
     );
     expect(getDownloadFilename(folder, 'movie.mp4', 2)).toBe(
-      '2026Tovedem_CloosDe Vrek2.mp4'
+      '2026Tovedem_CloosDeVrek_2.mp4'
     );
   });
 
@@ -165,7 +165,7 @@ describe('galerij.utils', () => {
     folder.expand = undefined;
 
     expect(getDownloadFilename(folder, 'photo.png', 3)).toBe(
-      '2026Fallback titel3.png'
+      '2026Fallbacktitel_3.png'
     );
   });
 });
