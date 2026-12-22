@@ -3,7 +3,7 @@
 {
   "name": "Tovedem Angular",
   // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:dev-26-bookworm",
   "mounts": [
     "source=tovedem_node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
@@ -15,11 +15,14 @@
   // "features": {},
 
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
-  //"forwardPorts": [4200],
+  "forwardPorts": [4200, 9876],
 
   // Use 'postCreateCommand' to run commands after the container is created.
   "postCreateCommand": "bash .devcontainer/scripts/postcreate.sh",
   "postAttachCommand": "bash .devcontainer/scripts/postattach.sh",
+  "containerEnv": {
+    "CHROME_BIN": "/usr/local/bin/chromium-no-sandbox"
+  },
   // Configure tool-specific properties.
   "customizations": {
     "vscode": {
@@ -41,6 +44,7 @@
     }
   },
 
-  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-  "remoteUser": "root"
+  // Use the non-root user and match its UID to the host user.
+  "remoteUser": "node",
+  "updateRemoteUserUID": true
 }

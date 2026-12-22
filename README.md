@@ -9,7 +9,7 @@ Angular app for managing a Dutch theater group, backed by a self-hosted [PocketB
 
 ## Local development
 
-**Requirements:** Node.js 20+ and npm.
+**Requirements:** Node.js 22.22.3+, 24.15.0+, or 26+ and npm.
 
 ```bash
 npm install -g @angular/cli   # install Angular CLI once
@@ -17,7 +17,9 @@ npm ci --legacy-peer-deps     # install project dependencies
 npm run start                 # dev server at http://localhost:4200
 ```
 
-When running inside a DevContainer:
+When running inside a DevContainer, open the folder in VS Code and choose
+**Dev Containers: Reopen in Container**. The container installs the project dependencies,
+gitleaks, Chromium, and Playwright. Start the dev server manually with:
 
 ```bash
 npm run start:devcontainer    # binds to 0.0.0.0 instead of localhost

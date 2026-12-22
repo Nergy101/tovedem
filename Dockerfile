@@ -18,14 +18,17 @@ RUN npm run build
 FROM nginx:1.31-alpine
 RUN apk upgrade --no-cache
 
-# Copy custom nginx config
+# Copy custom nginx config and runtime environment entrypoint
 COPY config/nginx.conf /etc/nginx/nginx.conf
+COPY config/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
 # Copy build output only
 COPY --from=build /usr/src/app/dist/tovedem/browser /usr/share/nginx/html
 
-# Expose port 80
+# Expose port 80 and inject runtime configuration before starting nginx
 EXPOSE 80
+ENTRYPOINT ["/docker-entrypoint.sh"]
 
 # Usage notes:
 # docker build -t tovedem:latest .

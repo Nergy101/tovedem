@@ -1,0 +1,4 @@
+# Keep shell scripts executable by Linux containers and Git hooks.
+.gitattributes text eol=lf
+*.sh text eol=lf
+scripts/git-hooks/pre-commit text eol=lf
