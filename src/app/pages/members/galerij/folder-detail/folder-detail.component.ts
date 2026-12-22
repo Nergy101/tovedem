@@ -1,5 +1,12 @@
 import JSZip from 'jszip';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,7 +30,6 @@ import {
   GALERIJ_FILE_FIELDS,
   getDownloadFilename,
   getFolderFilenames,
-  getFolderImages,
   isMp4Filename,
 } from '../galerij.utils';
 
@@ -66,8 +72,17 @@ export class FolderDetailComponent implements OnInit {
   readonly pageSize = 50;
   visibleCount = signal(this.pageSize);
 
-  fotos = computed(() => getFolderFilenames(this.folder()));
-  fotoFilenames = computed(() => getFolderImages(this.folder()));
+  onlyVideos = signal(false);
+  allFotos = computed(() => getFolderFilenames(this.folder()));
+  fotos = computed(() => {
+    const filenames = this.allFotos();
+    return this.onlyVideos()
+      ? filenames.filter((filename) => this.isVideo(filename))
+      : filenames;
+  });
+  fotoFilenames = computed(() =>
+    this.fotos().filter((filename) => !this.isVideo(filename))
+  );
   fotoCount = computed(() => this.fotoFilenames().length);
 
   visibleFotos = computed(() => this.fotos().slice(0, this.visibleCount()));
@@ -77,8 +92,25 @@ export class FolderDetailComponent implements OnInit {
     return isMp4Filename(filename);
   }
 
+  toggleVideosOnly(): void {
+    this.onlyVideos.update((value) => !value);
+    this.visibleCount.set(this.pageSize);
+  }
+
   loadMoreFotos(): void {
+    if (!this.hasMoreFotos()) return;
     this.visibleCount.update((count) => count + this.pageSize);
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    if (this.loading() || !this.hasMoreFotos()) return;
+
+    const pageHeight = document.documentElement.scrollHeight;
+    const scrollBottom = window.scrollY + window.innerHeight;
+    if (pageHeight > 0 && scrollBottom >= pageHeight - 300) {
+      this.loadMoreFotos();
+    }
   }
 
   canUpload = computed(() => {
@@ -158,6 +190,9 @@ export class FolderDetailComponent implements OnInit {
       this.router.navigate(['/galerij']);
     } finally {
       this.loading.set(false);
+      if (this.folder()) {
+        this.onWindowScroll();
+      }
     }
   }
 
@@ -442,7 +477,7 @@ export class FolderDetailComponent implements OnInit {
     const folder = this.folder();
     if (!folder) return;
 
-    const mediaCount = this.fotos().length;
+    const mediaCount = this.allFotos().length;
     const dialogRef = this.dialog.open(ConfirmatieDialogComponent, {
       data: {
         title: 'Album verwijderen',

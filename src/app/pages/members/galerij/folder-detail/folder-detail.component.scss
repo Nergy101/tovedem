@@ -42,12 +42,6 @@
   flex-direction: column;
 }
 
-.load-more {
-  display: flex;
-  justify-content: center;
-  padding: 1rem;
-}
-
 @keyframes card-shimmer {
   to {
     background-position: -200% 0;
