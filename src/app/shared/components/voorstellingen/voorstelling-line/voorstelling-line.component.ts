@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { Voorstelling } from '../../../../models/domain/voorstelling.model';
 import { AmsterdamDatePipe } from '../../../pipes/amsterdam-date.pipe';
 import { DateTimeService } from '../../../services/datetime.service';
+import { PocketbaseService } from '../../../services/pocketbase.service';
 import { isFutureDate } from '../../../utils/date.utils';
 import { NavButtonComponent } from '../../nav-button/nav-button.component';
 
@@ -33,6 +34,7 @@ export class VoorstellingLineComponent {
   voorstelling = input.required<Voorstelling>();
   router = inject(Router);
   dateTimeService = inject(DateTimeService);
+  private pocketbaseService = inject(PocketbaseService);
 
   getYearFormat(): number {
     return (
@@ -42,7 +44,11 @@ export class VoorstellingLineComponent {
   }
 
   getImageUrl(collectionId: string, recordId: string, imageId: string): string {
-    return `https://pocketbase.nergy.space/api/files/${collectionId}/${recordId}/${imageId}`;
+    return this.pocketbaseService.directClient.files.getURL(
+      { id: recordId, collectionId },
+      imageId,
+      { thumb: '0x800' }
+    );
   }
 
   hasDatumTijd2(): boolean {
