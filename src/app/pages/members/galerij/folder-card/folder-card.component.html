@@ -17,9 +17,14 @@
       (load)="i === 0 && coverLoaded.emit()"
       (error)="i === 0 && coverLoaded.emit()"
     />
-    } } @else {
+    } } @else if (hasVideos()) {
+    <div class="no-photos video-cover">
+      <mat-icon aria-hidden="true">play_circle</mat-icon>
+      <span>Video</span>
+    </div>
+    } @else {
     <div class="no-photos">
-      <span>Geen foto's</span>
+      <span>Geen media</span>
     </div>
     }
   </div>
@@ -29,7 +34,7 @@
       @if (folder().jaar) {
       <span class="folder-year">{{ folder().jaar }}</span>
       }
-      <span class="folder-count">{{ photoCount() }} foto's</span>
+      <span class="folder-count">{{ photoCount() }} bestand{{ photoCount() === 1 ? '' : 'en' }}</span>
     </div>
   </mat-card-content>
 </mat-card>

@@ -19,6 +19,13 @@ import { FolderPhotoPreviewDialogComponent } from './folder-photo-preview-dialog
 import { FolderPhotoUploadDialogComponent } from './folder-photo-upload-dialog/folder-photo-upload-dialog.component';
 import { SkeletonGroupComponent } from '../../../../shared/components/skeleton/skeleton-group.component';
 import { WieKanDitZienDialogComponent } from '../../beheer-voorstellingen/wie-kan-dit-zien-dialog/wie-kan-dit-zien-dialog.component';
+import {
+  GALERIJ_FILE_FIELDS,
+  getDownloadFilename,
+  getFolderFilenames,
+  getFolderImages,
+  isMp4Filename,
+} from '../galerij.utils';
 
 @Component({
   selector: 'app-folder-detail',
@@ -59,23 +66,16 @@ export class FolderDetailComponent implements OnInit {
   readonly pageSize = 50;
   visibleCount = signal(this.pageSize);
 
-  fotos = computed(() => {
-    const folder = this.folder();
-    if (!folder) {
-      return [];
-    }
-
-    return [
-      ...(folder.fotos ?? []),
-      ...(folder.fotos_2 ?? []),
-      ...(folder.fotos_3 ?? []),
-      ...(folder.fotos_4 ?? []),
-      ...(folder.fotos_5 ?? []),
-    ];
-  });
+  fotos = computed(() => getFolderFilenames(this.folder()));
+  fotoFilenames = computed(() => getFolderImages(this.folder()));
+  fotoCount = computed(() => this.fotoFilenames().length);
 
   visibleFotos = computed(() => this.fotos().slice(0, this.visibleCount()));
   hasMoreFotos = computed(() => this.visibleCount() < this.fotos().length);
+
+  isVideo(filename: string): boolean {
+    return isMp4Filename(filename);
+  }
 
   loadMoreFotos(): void {
     this.visibleCount.update((count) => count + this.pageSize);
@@ -167,7 +167,7 @@ export class FolderDetailComponent implements OnInit {
     if (!token || !folder) return 'assets/Place-Holder-Image.jpg';
 
     const options: { token: string; thumb?: string } = { token };
-    if (thumb) {
+    if (thumb && !this.isVideo(filename)) {
       options.thumb = thumb;
     }
 
@@ -176,32 +176,39 @@ export class FolderDetailComponent implements OnInit {
 
   /** Prefetch de volgende/vorige foto, zodat pijltjes-navigatie direct geladen is. */
   private prefetchPhoto(filename: string | undefined): void {
-    if (!filename) return;
+    if (!filename || this.isVideo(filename)) return;
     const url = this.getPhotoUrl(filename);
     if (url === 'assets/Place-Holder-Image.jpg') return;
     const img = new Image();
     img.src = url;
   }
 
-  /** Stop de shimmer-placeholder zodra de foto geladen is (direct DOM, geen signal-churn). */
-  onImageLoad(event: Event): void {
-    (event.target as HTMLImageElement).parentElement?.classList.add('loaded');
+  /** Stop de shimmer-placeholder zodra het medium geladen is (direct DOM, geen signal-churn). */
+  onMediaLoad(event: Event): void {
+    (event.target as HTMLElement).parentElement?.classList.add('loaded');
   }
 
-  async downloadPhoto(filename: string): Promise<void> {
+  async downloadPhoto(filename: string, index?: number): Promise<void> {
+    const folder = this.folder();
+    if (!folder) return;
+
+    const galleryIndex = (index ?? this.fotos().indexOf(filename)) + 1;
     try {
-      await downloadFile(this.getPhotoUrl(filename), filename);
+      await downloadFile(
+        this.getPhotoUrl(filename),
+        getDownloadFilename(folder, filename, galleryIndex)
+      );
     } catch (error) {
-      console.error('Error downloading photo:', error);
+      console.error('Error downloading media:', error);
       this.toastr.error('Download mislukt. Probeer het opnieuw.');
     }
   }
 
-  openPhoto(filename: string): void {
+  openPhoto(filename: string, index?: number): void {
     const folder = this.folder();
     if (!folder) return;
 
-    const currentIndex = this.fotos().indexOf(filename);
+    const currentIndex = index ?? this.fotos().indexOf(filename);
     this.prefetchPhoto(this.fotos()[currentIndex + 1]);
     this.prefetchPhoto(this.fotos()[currentIndex - 1]);
     this.dialog.open(FolderPhotoPreviewDialogComponent, {
@@ -237,10 +244,12 @@ export class FolderDetailComponent implements OnInit {
       try {
         const updatedFolder = (await this.client.directClient
           .collection('voorstellingen_folders')
-          .getOne(folder.id)) as unknown as VoorstellingFolder;
+          .getOne(folder.id, {
+            expand: 'voorstelling,voorstelling.groep',
+          })) as unknown as VoorstellingFolder;
         this.folder.set(updatedFolder);
         this.visibleCount.set(this.pageSize);
-        this.toastr.success("Foto's succesvol toegevoegd", 'Gelukt!');
+        this.toastr.success('Bestanden succesvol toegevoegd', 'Gelukt!');
       } catch (error) {
         const errorMessage = this.errorService.getErrorMessage(
           error,
@@ -259,8 +268,8 @@ export class FolderDetailComponent implements OnInit {
 
     const dialogRef = this.dialog.open(ConfirmatieDialogComponent, {
       data: {
-        title: 'Foto verwijderen',
-        message: 'Weet je zeker dat je deze foto wilt verwijderen?',
+        title: 'Bestand verwijderen',
+        message: 'Weet je zeker dat je dit bestand wilt verwijderen?',
       },
     });
 
@@ -271,12 +280,10 @@ export class FolderDetailComponent implements OnInit {
     try {
       const formData = new FormData();
 
-      // Remove from the correct column; PocketBase will ignore if not present
-      formData.append('fotos-', filename);
-      formData.append('fotos_2-', filename);
-      formData.append('fotos_3-', filename);
-      formData.append('fotos_4-', filename);
-      formData.append('fotos_5-', filename);
+      // Remove from every possible column; PocketBase ignores absent filenames.
+      for (const field of GALERIJ_FILE_FIELDS) {
+        formData.append(`${field}-`, filename);
+      }
 
       await this.client.directClient
         .collection('voorstellingen_folders')
@@ -285,15 +292,17 @@ export class FolderDetailComponent implements OnInit {
       // Reload folder
       const updatedFolder = (await this.client.directClient
         .collection('voorstellingen_folders')
-        .getOne(folder.id)) as unknown as VoorstellingFolder;
+        .getOne(folder.id, {
+          expand: 'voorstelling,voorstelling.groep',
+        })) as unknown as VoorstellingFolder;
       this.folder.set(updatedFolder);
       this.visibleCount.set(this.pageSize);
 
-      this.toastr.success('Foto succesvol verwijderd', 'Gelukt!');
+      this.toastr.success('Bestand succesvol verwijderd', 'Gelukt!');
     } catch (error) {
       const errorMessage = this.errorService.getErrorMessage(
         error,
-        'Foto verwijderen'
+        'Bestand verwijderen'
       );
       this.toastr.error(errorMessage, 'Fout bij verwijderen');
     } finally {
@@ -303,8 +312,16 @@ export class FolderDetailComponent implements OnInit {
 
   async downloadAllAsZip(): Promise<void> {
     const folder = this.folder();
-    const fotos = this.fotos();
-    if (!folder || fotos.length === 0) return;
+    const fotos = this.fotos()
+      .map((filename, index) => ({ filename, index }))
+      .filter((item) => !this.isVideo(item.filename));
+    if (!folder || fotos.length === 0) {
+      this.toastr.info(
+        "Er zijn geen foto's om te zippen. Video's kunnen afzonderlijk worden gedownload.",
+        'Alleen foto\'s'
+      );
+      return;
+    }
 
     const total = fotos.length;
     this.downloadingZip.set(true);
@@ -313,12 +330,22 @@ export class FolderDetailComponent implements OnInit {
       const zip = new JSZip();
       let completed = 0;
       await Promise.all(
-        fotos.map(async (filename) => {
+        fotos.map(async ({ filename, index }) => {
           const url = this.getPhotoUrl(filename);
           const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Download mislukt met HTTP ${response.status}`);
+          }
           const blob = await response.blob();
-          zip.file(filename, blob);
-          this.downloadProgress.set({ current: ++completed, total, phase: 'downloading' });
+          zip.file(
+            getDownloadFilename(folder, filename, index + 1),
+            blob
+          );
+          this.downloadProgress.set({
+            current: ++completed,
+            total,
+            phase: 'downloading',
+          });
         })
       );
 
@@ -334,7 +361,13 @@ export class FolderDetailComponent implements OnInit {
       a.click();
       URL.revokeObjectURL(a.href);
 
-      this.toastr.success('Zip gedownload', 'Gelukt!');
+      this.toastr.success("Zip met foto's gedownload", 'Gelukt!');
+      if (this.fotoCount() < this.fotos().length) {
+        this.toastr.info(
+          "Video's zijn niet meegegaan in de zip en kunnen afzonderlijk worden gedownload.",
+          'Alleen foto\'s'
+        );
+      }
     } catch {
       this.toastr.error('Fout bij het maken van de zip', 'Fout');
     } finally {
@@ -345,7 +378,7 @@ export class FolderDetailComponent implements OnInit {
 
   /** Genereer thumbnails voor alle foto's in batches met pauzes, zodat de server niet overbelast wordt. */
   async generateThumbs(): Promise<void> {
-    const fotos = this.fotos();
+    const fotos = this.fotoFilenames();
     if (fotos.length === 0 || this.generatingThumbs()) return;
 
     this.generatingThumbs.set(true);
@@ -392,6 +425,7 @@ export class FolderDetailComponent implements OnInit {
 
   /** Request de thumb-URL; PocketBase genereert en cachet de thumb bij eerste toegang. */
   private async fetchThumb(filename: string): Promise<boolean> {
+    if (this.isVideo(filename)) return false;
     const url = this.getPhotoUrl(filename, '0x300');
     if (url === 'assets/Place-Holder-Image.jpg') return false;
     try {
@@ -408,11 +442,11 @@ export class FolderDetailComponent implements OnInit {
     const folder = this.folder();
     if (!folder) return;
 
-    const fotoCount = this.fotos().length;
+    const mediaCount = this.fotos().length;
     const dialogRef = this.dialog.open(ConfirmatieDialogComponent, {
       data: {
         title: 'Album verwijderen',
-        message: `Weet je zeker dat je het album "${folder.naam}" wilt verwijderen? Dit verwijdert ook alle ${fotoCount} foto${fotoCount === 1 ? '' : "'s"}.`,
+        message: `Weet je zeker dat je het album "${folder.naam}" wilt verwijderen? Dit verwijdert ook alle ${mediaCount} bestand${mediaCount === 1 ? '' : 'en'}.`,
         confirmLabel: 'Verwijderen',
         confirmColor: 'warn',
       },

@@ -1,6 +1,6 @@
 <div class="container header">
   <h2 mat-dialog-title class="display-4">
-    Foto's toevoegen aan {{ data.folder.naam }}
+    Media toevoegen aan {{ data.folder.naam }}
   </h2>
 </div>
 
@@ -9,7 +9,7 @@
     <div class="col-12">
       <input
         type="file"
-        accept="image/*"
+        accept="image/*,video/mp4,.mp4"
         multiple
         (change)="onFilesSelected($event)"
         class="file-input"
@@ -17,7 +17,7 @@
       />
       <label for="file-input" class="file-input-label">
         <mat-icon>cloud_upload</mat-icon>
-        Kies foto's (meerdere selectie mogelijk)
+        Kies foto's of video's (meerdere selectie mogelijk)
       </label>
     </div>
   </div>
@@ -25,7 +25,7 @@
   <div class="row mt-2">
     <div class="col-12">
       <small class="text-muted">
-        Maximaal 495 foto's per folder.
+        Maximaal 495 bestanden per folder.
       </small>
     </div>
   </div>
@@ -33,15 +33,26 @@
   @if (selectedFiles().length > 0) {
   <div class="row mt-4">
     <div class="col-12">
-      <h4>Geselecteerde foto's ({{ selectedFiles().length }})</h4>
+      <h4>Geselecteerde bestanden ({{ selectedFiles().length }})</h4>
       <div class="preview-grid">
         @for (item of selectedFiles(); track item.previewUrl; let i = $index) {
         <div class="preview-item">
-          <img
-            [src]="item.previewUrl"
-            [alt]="item.file.name"
-            class="preview-image"
-          />
+          @if (isVideo(item.file)) {
+            <video
+              [src]="item.previewUrl"
+              class="preview-image"
+              muted
+              playsinline
+              preload="metadata"
+              aria-label="Videovoorbeeld"
+            ></video>
+          } @else {
+            <img
+              [src]="item.previewUrl"
+              [alt]="item.file.name"
+              class="preview-image"
+            />
+          }
           <div class="preview-overlay">
             <button type="button"
               mat-icon-button
@@ -49,7 +60,6 @@
               (click)="removeFile(i)"
               [disabled]="loading()"
               aria-label="Bestand verwijderen"
-              aria-label="Verwijder foto"
             >
               <mat-icon>close</mat-icon>
             </button>

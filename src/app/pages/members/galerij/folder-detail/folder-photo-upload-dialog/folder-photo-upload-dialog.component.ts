@@ -12,6 +12,15 @@ import { ToastrService } from '../../../../../shared/services/toastr.service';
 import { VoorstellingFolder } from '../../../../../models/domain/voorstelling-folder.model';
 import { ErrorService } from '../../../../../shared/services/error.service';
 import { PocketbaseService } from '../../../../../shared/services/pocketbase.service';
+import {
+  GALERIJ_FILE_FIELDS,
+  GALERIJ_FILES_PER_FIELD,
+  GALERIJ_MAX_FILES,
+  getFolderFilenames,
+  getGalleryUploadFilename,
+  isMp4File,
+  isSupportedGalleryUpload,
+} from '../../galerij.utils';
 
 export interface FolderPhotoUploadData {
   folder: VoorstellingFolder;
@@ -81,16 +90,31 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
       const newFiles: SelectedFile[] = [];
+      let rejected = 0;
 
       for (const file of Array.from(input.files)) {
+        if (!isSupportedGalleryUpload(file)) {
+          rejected++;
+          continue;
+        }
         const previewUrl = URL.createObjectURL(file);
         newFiles.push({ file, previewUrl });
       }
 
+      if (rejected > 0) {
+        this.toastr.error(
+          `${rejected} bestand${rejected === 1 ? '' : 'en'} overgeslagen: kies alleen afbeeldingen of MP4-video's.`,
+          'Ongeldig bestand'
+        );
+      }
       this.selectedFiles.update((current) => [...current, ...newFiles]);
     }
     // Reset input so the same files can be selected again if needed
     input.value = '';
+  }
+
+  isVideo(file: File): boolean {
+    return isMp4File(file);
   }
 
   removeFile(index: number): void {
@@ -114,7 +138,7 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
   async submit(): Promise<void> {
     const files = this.selectedFiles();
     if (files.length === 0) {
-      this.toastr.error("Selecteer eerst één of meer foto's", 'Fout', {
+      this.toastr.error('Selecteer eerst één of meer bestanden', 'Fout', {
         positionClass: 'toast-bottom-right',
       });
       return;
@@ -130,13 +154,9 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
       // Bepaal alle bestaande bestandsnamen (alle kolommen), genormaliseerd zodat
       // img_5311.jpg en img_5311_xtm737c7rw.jpg als dezelfde worden gezien.
       const existingNames = new Set<string>(
-        [
-          ...(this.data.folder.fotos ?? []),
-          ...(this.data.folder.fotos_2 ?? []),
-          ...(this.data.folder.fotos_3 ?? []),
-          ...(this.data.folder.fotos_4 ?? []),
-          ...(this.data.folder.fotos_5 ?? []),
-        ].map((name) => normalizeFilename(name))
+        getFolderFilenames(this.data.folder).map((name) =>
+          normalizeFilename(name)
+        )
       );
 
       // Filter dubbele bestandsnamen weg (zowel t.o.v. bestaande als binnen de selectie)
@@ -144,7 +164,7 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
       const seenThisBatch = new Set<string>();
 
       for (const f of files) {
-        const name = normalizeFilename(f.file.name);
+        const name = normalizeFilename(getGalleryUploadFilename(f.file));
         if (existingNames.has(name) || seenThisBatch.has(name)) {
           this.duplicatesSkipped.update((current) => current + 1);
           continue;
@@ -155,8 +175,8 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
 
       if (uniqueToUpload.length === 0) {
         this.toastr.info(
-          'Alle geselecteerde foto\'s staan al in deze folder',
-          'Geen nieuwe foto\'s',
+          'Alle geselecteerde bestanden staan al in deze folder',
+          'Geen nieuwe bestanden',
           { positionClass: 'toast-bottom-right' }
         );
         this.loading.set(false);
@@ -168,33 +188,31 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
 
       // Aantal bestanden in de folder (som van alle kolommen); bepalend voor welke kolom we gebruiken.
       // Gebruik geen existingNames.size: bij dubbele bestandsnamen zou die te laag zijn.
-      const existingCount =
-        (this.data.folder.fotos?.length ?? 0) +
-        (this.data.folder.fotos_2?.length ?? 0) +
-        (this.data.folder.fotos_3?.length ?? 0) +
-        (this.data.folder.fotos_4?.length ?? 0) +
-        (this.data.folder.fotos_5?.length ?? 0);
+      const existingCount = getFolderFilenames(this.data.folder).length;
+      if (existingCount + total > GALERIJ_MAX_FILES) {
+        this.toastr.error(
+          `De folder kan maximaal ${GALERIJ_MAX_FILES} bestanden bevatten.`,
+          'Folder is vol',
+          { positionClass: 'toast-bottom-right' }
+        );
+        return;
+      }
 
       for (let index = 0; index < total; index++) {
         const selectedFile = uniqueToUpload[index];
         const formData = new FormData();
 
         const overallIndex = existingCount + index;
-        const columnSize = 99;
-        const columnIndex = Math.floor(overallIndex / columnSize); // 0..4
+        const columnIndex = Math.floor(
+          overallIndex / GALERIJ_FILES_PER_FIELD
+        );
+        const fieldName = `${GALERIJ_FILE_FIELDS[columnIndex]}+`;
 
-        let fieldName = 'fotos+';
-        if (columnIndex === 1) {
-          fieldName = 'fotos_2+';
-        } else if (columnIndex === 2) {
-          fieldName = 'fotos_3+';
-        } else if (columnIndex === 3) {
-          fieldName = 'fotos_4+';
-        } else if (columnIndex === 4) {
-          fieldName = 'fotos_5+';
-        }
-
-        formData.append(fieldName, selectedFile.file, selectedFile.file.name);
+        formData.append(
+          fieldName,
+          selectedFile.file,
+          getGalleryUploadFilename(selectedFile.file)
+        );
 
         await this.client.directClient
           .collection('voorstellingen_folders')
@@ -212,7 +230,7 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
       }
 
       this.toastr.success(
-        `${total} foto${total > 1 ? "'s" : ''} succesvol toegevoegd`,
+        `${total} bestand${total > 1 ? 'en' : ''} succesvol toegevoegd`,
         'Gelukt!',
         { positionClass: 'toast-bottom-right' }
       );
@@ -221,7 +239,7 @@ export class FolderPhotoUploadDialogComponent implements OnDestroy {
     } catch (error: unknown) {
       const errorMessage = this.errorService.getErrorMessage(
         error,
-        "Foto's uploaden"
+        'Bestanden uploaden'
       );
       this.toastr.error(errorMessage, 'Fout bij uploaden', {
         positionClass: 'toast-bottom-right',
