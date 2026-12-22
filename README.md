@@ -146,11 +146,11 @@ The app is now reachable at `http://<host>:4200`.
 ## CI/CD pipeline
 
 Pushes to `main` run the checks via GitHub Actions (`.github/workflows/pipeline.yml`),
-deploy to Test/acceptance, and then deploy to production after acceptance succeeds.
-Production requires the **Tovedem Production** environment approval. A manual
-`workflow_dispatch` with `deploy=true` and `production=true` follows the same
-acceptance followed by production sequence; `deploy=true` without `production=true`
-deploys only to acceptance.
+deploy the app and PocketBase hooks to Test/acceptance, and then deploy both to
+production after acceptance succeeds. Production requires the **Tovedem Production**
+environment approval. A manual `workflow_dispatch` with `deploy=true` and
+`production=true` follows the same acceptance followed by production sequence;
+`deploy=true` without `production=true` deploys only to acceptance, including hooks.
 
 ### Stages
 
@@ -159,18 +159,19 @@ deploys only to acceptance.
 | **build-angular-app** | Installs deps, runs tests, builds with `npm run build:prod`, uploads `dist/` as an artifact |
 | **playwright-test** | Runs `npm run test:playwright` against Test PocketBase and a local frontend from the same commit; required before the Docker image can be pushed |
 | **build-and-push-docker-image** | Builds the Docker image using `Dockerfile.cd` (copies the pre-built artifact), pushes `nergy101/tovedem:latest` and a version tag to Docker Hub for `linux/arm64` and `linux/amd64` |
-| **nergy-acceptance-deploy** | Deploys to the Nergy Acceptance (Test) VM on pushes to `main` and manual deploys, including production dispatches — requires the **Nergy Acceptance** GitHub environment to be approved |
-| **tovedem-production-deploy** | Deploys after a successful acceptance deployment on pushes to `main` and manual dispatches with `deploy=true` and `production=true` — requires the **Tovedem Production** environment approval |
+| **nergy-acceptance-deploy** | Deploys the app and PocketBase hooks to the Nergy Acceptance (Test) VM on pushes to `main` and manual deploys, including production dispatches — requires the **Nergy Acceptance** GitHub environment to be approved |
+| **tovedem-production-deploy** | Deploys the app and PocketBase hooks after a successful acceptance deployment on pushes to `main` and manual dispatches with `deploy=true` and `production=true` — requires the **Tovedem Production** environment approval |
 
 The reusable `.github/workflows/playwright-check.yml` workflow starts the local
-Angular frontend and uses only `https://pocketbase.nergy.space` (Test). The
-production hooks workflow (`replace_pbhooks_production.yml`) calls the same
-check before replacing production hooks, but it is manual-only and requires
-`production=true`; it never runs automatically on pushes or `workflow_run`.
+Angular frontend and uses only `https://pocketbase.nergy.space` (Test). The app
+deploy jobs also replace `pb_hooks` and restart PocketBase on their respective VMs.
+The standalone production hooks workflow (`replace_pbhooks_production.yml`) calls
+the same check before replacing production hooks, but the workflow itself is
+manual-only and requires `production=true`; it is only needed for a hook-only
+production deployment.
 
-Acceptance hooks (`pb_hooks/`) are deployed by `replace_pbhooks.yml` when hooks
-change on `main`. Production hooks require a separate manual dispatch of
-`replace_pbhooks_production.yml` with `production=true`.
+`replace_pbhooks.yml` is now manual-only as well, preventing duplicate hook uploads
+when an app deploy already includes the hooks.
 
 ### Required GitHub secrets
 
